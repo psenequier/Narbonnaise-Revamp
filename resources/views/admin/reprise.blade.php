@@ -31,6 +31,10 @@
         <label class="flex flex-col font-bold">Durée de la coupure<input name="duree" value="une nuit, de 22 h à 6 h" required maxlength="100" class="h-11 rounded-lg border border-bord px-2"></label>
         <button class="h-11 rounded-lg border border-sapin px-3 font-bold text-sapin">Envoyer l'annonce maintenant</button>
     </form>
+    {{-- Erreurs de l'annonce sous son formulaire (elles s'affichaient sous « Anciennes attributions », vu le 30 nov. 2026). --}}
+    @if ($errors->hasAny(['date', 'duree']))
+        <div role="alert" class="rounded-lg border border-erreur bg-erreur-fond p-3 text-sm text-erreur">@foreach ([...$errors->get('date'), ...$errors->get('duree')] as $e)<p>{{ $e }}</p>@endforeach</div>
+    @endif
     <p class="text-sm text-gris">L'annonce part dès que vous cliquez : choisissez le moment (7 jours avant la bascule, de préférence). Les chiffres sont calculés depuis la dernière reprise, au moment de l'envoi.</p>
     <details class="text-sm" open>
         <summary class="cursor-pointer font-bold">Texte de l'annonce</summary>
@@ -100,8 +104,8 @@
 
 <section class="rounded-2xl border border-bord bg-white p-5">
     <h2 class="mb-2 text-lg font-extrabold">Anciennes attributions à valider</h2>
-    @if ($errors->any())
-        <div role="alert" class="mb-2 rounded-lg border border-erreur bg-erreur-fond p-3 text-sm text-erreur">@foreach ($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>
+    @if ($errors->hasAny(['lignee_id', 'proposition']))
+        <div role="alert" class="mb-2 rounded-lg border border-erreur bg-erreur-fond p-3 text-sm text-erreur">@foreach ([...$errors->get('lignee_id'), ...$errors->get('proposition')] as $e)<p>{{ $e }}</p>@endforeach</div>
     @endif
     @forelse ($propositions as $p)
         @php($cles = json_decode($p->creneaux, true))

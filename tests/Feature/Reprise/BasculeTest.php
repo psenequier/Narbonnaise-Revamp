@@ -168,3 +168,13 @@ it('préremplit la zone de modification avec le texte d\'origine en texte brut',
 it('refuse la modification du texte de l\'annonce à un membre', function () {
     $this->actingAs($this->actif)->put('/admin/reprise/annonce/texte', ['texte' => 'x'])->assertForbidden();
 });
+
+it('affiche l\'erreur de date de l\'annonce sous son formulaire, pas sous les anciennes attributions', function () {
+    $page = $this->actingAs(unAdmin())->from('/admin/reprise')->followingRedirects()
+        ->post('/admin/reprise/annonce', ['date' => '2026-11-20', 'duree' => 'une nuit'])
+        ->assertOk()->getContent();
+
+    $erreur = strpos($page, 'La date de la bascule doit être après aujourd');
+    expect($erreur)->toBeGreaterThan(strpos($page, 'Envoyer l\'annonce maintenant'))
+        ->and($erreur)->toBeLessThan(strpos($page, 'Anciennes attributions à valider'));
+});
