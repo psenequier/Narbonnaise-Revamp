@@ -1,4 +1,4 @@
-# Critères d'acceptation exportés du document des user stories (rev 24, 27/10/2026 ; mis à jour le 7/11/2026).
+# Critères d'acceptation exportés du document des user stories (rev 24, 27/10/2026 ; mis à jour le 7/11/2026, puis le 30/11/2026 d'après le code : US-101-N5, US-201-P13, US-410, US-609).
 # Format : identifiant, lot. Régénérer à chaque modification du document.
 # La CI liste les critères MVP sans test ; le contrôle devient bloquant quand
 # la variable de dépôt CRITERES_BLOQUANTS vaut « oui » (prévu à la recette, T37).
@@ -9,6 +9,7 @@ US-101-N1 MVP
 US-101-N2 MVP
 US-101-N3 MVP
 US-101-N4 MVP
+US-101-N5 MVP
 US-102-P1 MVP
 US-102-P2 MVP
 US-102-P3 MVP
@@ -64,6 +65,7 @@ US-201-P9 MVP
 US-201-P10 MVP
 US-201-P11 MVP
 US-201-P12 MVP
+US-201-P13 MVP
 US-201-N1 MVP
 US-201-N2 MVP
 US-201-N3 MVP
@@ -194,6 +196,11 @@ US-409-P1 MVP
 US-409-N1 MVP
 US-409-N2 MVP
 US-409-N3 MVP
+US-410-P1 MVP
+US-410-P2 MVP
+US-410-N1 MVP
+US-410-N2 MVP
+US-410-N3 MVP
 US-501-P1 MVP
 US-501-P2 MVP
 US-501-N1 MVP
@@ -262,6 +269,12 @@ US-608-P1 Lot2
 US-608-P2 Lot2
 US-608-N1 Lot2
 US-608-N2 Lot2
+US-609-P1 MVP
+US-609-P2 MVP
+US-609-P3 MVP
+US-609-N1 MVP
+US-609-N2 MVP
+US-609-N3 MVP
 US-701-P1 Lot2
 US-701-P2 Lot2
 US-701-P3 Lot2

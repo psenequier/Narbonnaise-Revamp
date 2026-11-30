@@ -42,7 +42,7 @@ function creneauxDe2027(): int
     return DB::table('creneaux')->whereBetween('date', ['2027-09-01', '2028-08-31'])->count();
 }
 
-it('masque une saison ouverte pas encore commencée, même officielle, après confirmation', function () {
+it('US-410-P1 masque une saison ouverte pas encore commencée, même officielle, après confirmation', function () {
     $annee = saisonSuivanteOfficielle($this, $this->admin);
     expect(creneauxDe2027())->toBe(732);
 
@@ -74,7 +74,7 @@ it('masque une saison ouverte pas encore commencée, même officielle, après co
         ->assertSee('value="2027-12-17"', false)->assertSee('value="2028-02-27"', false);
 });
 
-it('ne rouvre pas d\'elle-même une saison masquée à la relecture du calendrier officiel', function () {
+it('US-410-N1 ne rouvre pas d\'elle-même une saison masquée à la relecture du calendrier officiel', function () {
     $annee = saisonSuivanteOfficielle($this, $this->admin);
     $this->actingAs($this->admin)->post("/admin/vacances/annees/{$annee->id}/masquer", ['confirmation_masquage' => '1'])->assertSessionHasNoErrors();
 
@@ -83,7 +83,7 @@ it('ne rouvre pas d\'elle-même une saison masquée à la relecture du calendrie
         ->and(creneauxDe2027())->toBe(0);
 });
 
-it('rouvre une saison masquée avec les dates de Noël et de février obligatoires, créneaux en attente d\'attribution', function () {
+it('US-410-P2 rouvre une saison masquée avec les dates de Noël et de février obligatoires, créneaux en attente d\'attribution', function () {
     $annee = saisonSuivanteOfficielle($this, $this->admin);
     $this->actingAs($this->admin)->post("/admin/vacances/annees/{$annee->id}/masquer", ['confirmation_masquage' => '1'])->assertSessionHasNoErrors();
 
@@ -115,7 +115,7 @@ it('rouvre une saison masquée avec les dates de Noël et de février obligatoir
     $this->actingAs($this->admin)->get('/admin/vacances?annee=2027-2028')->assertOk()->assertSee('En attente');
 });
 
-it('refuse de masquer une saison avec une réservation active, ou une saison commencée', function () {
+it('US-410-N2 refuse de masquer une saison avec une réservation active, ou une saison commencée', function () {
     $annee = saisonSuivanteOfficielle($this, $this->admin);
     reserverPour($this->membre, ['2027-10-09N', '2027-10-10J']);
 
@@ -132,7 +132,7 @@ it('refuse de masquer une saison avec une réservation active, ou une saison com
         ->assertSessionHasErrors(['masquage' => 'Saison commencée ou passée : elle ne se masque pas.']);
 });
 
-it('réserve le masquage aux admins', function () {
+it('US-410-N3 réserve le masquage aux admins', function () {
     $annee = saisonSuivanteOfficielle($this, $this->admin);
 
     $this->actingAs($this->membre)->post("/admin/vacances/annees/{$annee->id}/masquer", ['confirmation_masquage' => '1'])->assertForbidden();

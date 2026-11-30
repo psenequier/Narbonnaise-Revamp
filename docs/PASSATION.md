@@ -1,38 +1,45 @@
-# Passation — état du projet au 15 novembre 2026
+# Passation — état du projet au 30 novembre 2026
 
 Note de reprise pour une nouvelle session (Claude Code ou autre). Les règles permanentes sont
 dans `CLAUDE.md` ; ce fichier dit où on en est. À mettre à jour à chaque étape importante.
+Les documents de référence (PRD, RFC, ADR 001 à 024, user stories, plan) sont dans `contexte/`
+(privé) ; ils ont été remis à jour d'après le code le 30 novembre 2026.
 
-## Où on en est au 15 novembre 2026
+## Où on en est au 30 novembre 2026
 
-- **Déploiement (T09)** en place depuis le 10 novembre. Bascule par lien SFTP (`www` → nouveau
-  site), OVH refusant de changer le dossier racine : voir `deploiement/BASCULE.md`.
-- **Première répétition réussie le 15 novembre** (PR #59 à #62 : POST sans corps refusé par OVH,
-  fichier de maintenance, migration hors groupe `web`, tâche planifiée absente = avertissement).
-  Reprise : comptes, réservations et propositions d'attribution, sans rejet. Retour à GRR ensuite.
-- **E-mails** : remis à OVH sans erreur mais classés en spam chez Gmail (mail-tester 10/10,
-  SPF, DKIM, DMARC `p=none`). Diagnostic à poursuivre à la prochaine répétition avec l'écran
-  Admin → E-mails (redirection vers une adresse mail-tester, e-mail de test).
-- **PR du 15 novembre** (après la répétition) :
-  - écran **Admin → E-mails** : redirection des essais modifiable (paramètre `emails.redirection`,
-    sinon `MAIL_REDIRIGER_VERS`), e-mail de test, 30 derniers envois avec leur erreur ;
-  - un seul e-mail « année ouverte » quand plusieurs années s'ouvrent d'un coup ;
-  - **annonce de la bascule** : texte modifiable sur l'écran Reprise (`bascule.annonce_texte`,
-    `{date}` et `{duree}`), et phrase « ajoutez l'adresse à vos contacts, regardez vos spams » ;
-  - **maintenance posée dès le début du déploiement** les nuits de répétition et de bascule ;
-  - **calendrier** : repères « ☀ Jour » et « ☾ Nuit » à gauche des deux lignes de créneaux,
-    dans les vues mois (colonne à gauche de chaque semaine) et saison (sous le nom du mois),
-    et dans la légende (ordinateur seulement ; sur téléphone, J et N sont côte à côte).
+- **Bascule définitive faite le 30 novembre 2026 au soir**, sur décision de Pascal, 12 jours avant
+  le week-end du 12-13 décembre prévu, sans seconde répétition. `www` est un lien vers
+  `narbonnaise-v2/actuelle/public` ; GRR est gardé intact dans `www-grr` jusqu'à la fin de la
+  saison. Variables : `SITE_SERVI=oui`, `REPRISE_GRR=non` ; `partage/.env` : `GRR_REPRISE=fermee`.
+  Redirection des e-mails coupée, message « Jour J » envoyé (Admin → Reprise).
+- **Chaque fusion sur `main` déploie en production**, après approbation de l'environnement
+  `production` (voir `deploiement/BASCULE.md` et la section « Déployer » du README).
+- **Tâche planifiée OVH** (T10) créée le 30 nov. : `narbonnaise-v2/actuelle/planificateur.php`,
+  PHP 8.5, « 17 * * * * ». Toutes les tâches de `routes/console.php` sont calées sur la minute 17
+  (`PLANIFICATEUR_MINUTE`). Premier passage à constater le 1er décembre (`/sante`).
+- **E-mails** par la fonction `mail()` de PHP (`MAIL_MAILER=php_mail`, PR #64) : en SMTP, OVH les
+  perdait. Suivi dans Admin → E-mails et dans OVH → Hébergements → Scripts e-mail.
+- **Depuis le 15 novembre** : répétition réussie (15 nov.), écran Admin → E-mails, annonce
+  modifiable, repères Jour / Nuit (PR #63) ; champ « Invités extérieurs » retiré (PR #65) ;
+  masquage d'une saison pas encore commencée (PR #66, US-410) ; limite de connexion par e-mail
+  (PR #67, US-101-N5) ; session MySQL en UTC (PR #68) ; `planificateur.php` (PR #69, #70).
 
-### Reste à faire avant la bascule
+### Reste à faire
 
-1. **T10** : tâche planifiée OVH créée le 30 nov. 2026 (`narbonnaise-v2/actuelle/planificateur.php`,
-   PHP 8.5, « 17 * * * * ») ; constater deux passages (`/sante`).
-2. **E-mails en spam** : diagnostic mail-tester depuis le site pendant une répétition ; l'annonce
-   demande aux membres d'ajouter l'adresse d'envoi à leurs contacts.
-3. **Deuxième répétition vers le 9 décembre** (une autre vers le 23 novembre si besoin), avec recette
-   des trois admins et, au choix de Pascal, envoi de l'annonce (redirection coupée le temps de l'envoi).
-4. **Bascule les 12-13 décembre**.
+1. Constater deux passages de la tâche planifiée (T03, T10).
+2. Lot 2 sans écran : fermetures (US-605) et paramètres (US-606 à US-608 : équité, sources,
+   dates de saison) ; les valeurs par défaut du code s'appliquent en attendant.
+3. Parcours navigateur de l'US-906 (seul `tests/Browser/SanteTest.php` existe).
+4. Vérifier avec un vrai assistant IA que l'en-tête `Authorization` arrive bien sur `/mcp` :
+   OVH ne l'a pas transmis à la route de migration le 14 novembre (d'où `X-Jeton-Deploiement`).
+5. US-206 (abonnement iCal), US-507 (rappel avant séjour) ; bulletin d'avalanche à vérifier en
+   saison (mi-décembre).
+6. Fin de saison : supprimer `www-grr` et les tables GRR (`grr:supprimer-tables --confirmer`).
+
+## Critères d'acceptation
+
+325 critères sur 447 ont un test (`composer criteres`). US-410 et US-609 ont été ajoutées le
+30 novembre d'après le code (tests existants renommés avec leur identifiant).
 
 ## Fait et fusionné dans `main`
 
@@ -50,6 +57,7 @@ dans `CLAUDE.md` ; ce fichier dit où on en est. À mettre à jour à chaque ét
 | #19 | US-806 : annonce de la bascule et messages du jour J |
 | #20 | US-805 : sauvegarde et export GRR chiffrés avant migration, arrêt si le contrôle échoue, garde de suppression des tables GRR |
 | #21 | Site local de test : `docker compose up`, données fictives |
+| #22 à #70 | Voir `git log` ; résumé dans « Où on en est » ci-dessus et dans les sections datées plus bas |
 
 La PR #17 (`lot/bascule`, d'une autre session) a été fermée sans fusion : son contenu utile
 est dans #18, #19 et #20.
@@ -99,7 +107,7 @@ user stories à jour sont dans `contexte/` (privé). Changements :
 
 
 
-## Critères d'acceptation
+## Critères d'acceptation (état du 6 novembre)
 
 219 critères MVP sur 296 ont un test (`composer criteres`). Il manque surtout :
 - **épique 9** (technique et sécurité) : US-901 à US-911, environ 54 critères. Beaucoup sont
@@ -168,7 +176,7 @@ user stories à jour sont dans `contexte/` (privé). Changements :
 - Le domaine principal pointe encore sur la page « Site en construction » d'OVH : son champ A
   est à corriger avant la bascule (US-805-P2).
 
-## Dates
+## Dates (plan d'origine ; bascule faite le 30 novembre 2026, après la seule répétition du 15 novembre)
 
 | Date | Étape |
 |---|---|

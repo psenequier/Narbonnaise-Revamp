@@ -169,9 +169,11 @@ Aucun identifiant de la base de production n'est confié à GitHub. Ils restent 
 ```
 racine FTP/
   .ovhconfig                 GRR, PHP 7.4, container.image=stable64 (obligatoire)
-  www/                       GRR : dossier racine du site jusqu'à la bascule
+  www                        lien vers narbonnaise-v2/actuelle/public depuis la bascule du 30/11/2026
+  www-grr/                   GRR, gardé intact jusqu'à la fin de la saison, plus servi
   narbonnaise-v2/
-    actuelle/                version déposée (servie après la bascule)
+    actuelle/                version en service
+      planificateur.php      lancé par la tâche planifiée OVH (hors de public/)
       public/.ovhconfig      PHP 8.5, stable64 (livré avec chaque version)
     precedente/              version de retour arrière
     releases/<sha>/
@@ -191,7 +193,7 @@ racine FTP/
   - OVH choisit la minute de passage (17 le 30/11/2026, colonne « Fréquence ») : toutes les tâches sont calées dessus. Si la tâche est recréée avec une autre minute, mettre `PLANIFICATEUR_MINUTE` dans `partage/.env` ;
   - OVH coupe une exécution au bout de 60 minutes et désactive la tâche après 10 échecs consécutifs ;
   - le rapport d'erreur n'arrive qu'une fois par jour, la nuit. `/sante` signale un retard de plus de 2 heures.
-- **Envoi des e-mails.** Ils partent par le SMTP MX Plan (`ssl0.ovh.net:465`). OVH ne publie pas de plafond officiel ; la communauté cite environ 200 envois par heure et par compte. L'application s'en tient à 150 par heure (file `emails_sortants`). Ceux d'une réservation partent tout de suite ; la tâche planifiée reprend les autres. L'écran **Admin → E-mails** montre les derniers envois et leurs erreurs, envoie un e-mail de test et règle la redirection des essais (sinon `MAIL_REDIRIGER_VERS`).
+- **Envoi des e-mails.** Ils partent par la fonction `mail()` de PHP (`MAIL_MAILER=php_mail` dans `partage/.env`), comme GRR : en SMTP (`ssl0.ovh.net`), OVH acceptait les e-mails du site puis les perdait (15/11/2026). L'adresse d'expédition doit être d'un domaine rattaché à l'hébergement ; suivi dans OVH → Hébergements → Plus → Scripts e-mail. OVH ne publie pas de plafond officiel ; la communauté cite environ 200 envois par heure. L'application s'en tient à 150 par heure (file `emails_sortants`). Ceux d'une réservation partent tout de suite ; la tâche planifiée reprend les autres. L'écran **Admin → E-mails** montre les derniers envois et leurs erreurs, envoie un e-mail de test et règle la redirection des essais (sinon `MAIL_REDIRIGER_VERS`).
 
 ## Déployer
 

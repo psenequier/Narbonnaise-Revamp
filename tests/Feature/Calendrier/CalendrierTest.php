@@ -332,7 +332,7 @@ it('US-205-N1 ne propose aucune réservation sur ces dates et refuse une requêt
 });
 
 
-it('repère la ligne Jour et la ligne Nuit dans la vue mois, une fois par semaine', function () {
+it('US-201-P13 repère la ligne Jour et la ligne Nuit dans la vue mois, une fois par semaine', function () {
     $html = $this->actingAs($this->alice)->get('/calendrier/2026-11')->assertOk()
         ->assertSee('data-legende-jour-nuit', false)->assertSee('= ligne du haut', false)->getContent();
 
@@ -340,7 +340,7 @@ it('repère la ligne Jour et la ligne Nuit dans la vue mois, une fois par semain
         ->and(substr_count($html, '☾ Nuit'))->toBe(substr_count($html, 'data-reperes-jour-nuit') + 1);
 });
 
-it('repère la ligne Jour et la ligne Nuit dans la vue saison, une fois par mois', function () {
+it('US-201-P13 repère la ligne Jour et la ligne Nuit dans la vue saison, une fois par mois', function () {
     creerCreneaux('2026-12-01', '2027-04-30');
 
     $html = $this->actingAs($this->alice)->get('/saison/2026-2027')->assertOk()->getContent();
