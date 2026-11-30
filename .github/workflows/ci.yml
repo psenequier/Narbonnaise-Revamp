@@ -37,6 +37,7 @@ jobs:
       actions: read
     outputs:
       deja_teste: ${{ steps.arbre.outputs.deja_teste }}
+      a_deployer: ${{ steps.deployer.outputs.a_deployer }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,6 +59,28 @@ jobs:
             fi
           fi
           echo "deja_teste=$deja" >> "$GITHUB_OUTPUT"
+      # Pas de déploiement quand une fusion sur main ne touche que des fichiers jamais servis par le
+      # site : documentation, tests, outillage de CI et de développement (décision de Pascal du
+      # 30 nov. 2026). Les tests tournent quand même. « Run workflow » à la main déploie toujours.
+      # Au moindre doute (premier push, liste illisible, plus de 250 fichiers), on déploie.
+      - id: deployer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENEMENT: ${{ github.event_name }}
+          AVANT: ${{ github.event.before }}
+        run: |
+          a_deployer=true
+          if [ "$EVENEMENT" = push ] && [ -n "$AVANT" ] && [ "${AVANT//0/}" != "" ]; then
+            if fichiers=$(gh api "repos/$GITHUB_REPOSITORY/compare/$AVANT...$GITHUB_SHA" --jq '.files[].filename') \
+               && [ -n "$fichiers" ] && [ "$(printf '%s\n' "$fichiers" | wc -l)" -lt 250 ]; then
+              servis=$(printf '%s\n' "$fichiers" | grep -Ev '^(docs/|tests/|\.github/|local/|scripts/)|\.md$|^(\.gitignore|sonar-project\.properties|phpstan\.neon|psalm\.xml|phpunit\.xml|compose\.yaml)$' || true)
+              if [ -z "$servis" ]; then
+                a_deployer=false
+                echo "::notice title=Pas de déploiement::Seulement de la documentation, des tests ou de l'outillage : rien à envoyer sur le serveur."
+              fi
+            fi
+          fi
+          echo "a_deployer=$a_deployer" >> "$GITHUB_OUTPUT"
 
   tests:
     needs: [verification]
@@ -358,6 +381,7 @@ jobs:
       && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
       && vars.DEPLOIEMENT_ACTIF == 'oui'
       && needs.verification.result == 'success'
+      && needs.verification.outputs.a_deployer != 'false'
       && (needs.interface.result == 'success'
           || (needs.interface.result == 'skipped' && needs.verification.outputs.deja_teste == 'true'))
     needs: [verification, interface]

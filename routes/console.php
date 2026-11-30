@@ -3,7 +3,7 @@
 use App\Domain\Surveillance\AlertesPanne;
 use Illuminate\Support\Facades\Schedule;
 
-// Une seule cron OVH, horaire : planificateur.php, qui lance schedule:run (ADR 008).
+// Une seule cron OVH, horaire : planificateur.php, qui lance schedule:run (ADR 005).
 // Chaque tâche est idempotente : un passage manqué est rattrapé au suivant.
 // Attention : OVH désactive la cron après 10 échecs consécutifs. N'inscrire
 // ici qu'une commande qui existe et qui est couverte par un test.
