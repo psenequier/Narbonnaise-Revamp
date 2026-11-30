@@ -22,7 +22,11 @@ Les documents de référence (PRD, RFC, ADR 001 à 024, user stories, plan) sont
 - **Depuis le 15 novembre** : répétition réussie (15 nov.), écran Admin → E-mails, annonce
   modifiable, repères Jour / Nuit (PR #63) ; champ « Invités extérieurs » retiré (PR #65) ;
   masquage d'une saison pas encore commencée (PR #66, US-410) ; limite de connexion par e-mail
-  (PR #67, US-101-N5) ; session MySQL en UTC (PR #68) ; `planificateur.php` (PR #69, #70).
+  (PR #67, US-101-N5) ; session MySQL en UTC (PR #68) ; `planificateur.php` (PR #69, #70) ;
+  liaison Google masquée tant qu'elle n'est pas configurée (PR #72) ; découverte OAuth de `/mcp`
+  débloquée, connecteur claude.ai testé en lecture (PR #74) ; plus de déploiement pour une fusion
+  de doc, de tests ou d'outillage seuls (PR #73).
+- **Recette des admins abandonnée** (décision de Pascal du 30 nov. : « on est en prod »).
 
 ### Reste à faire
 
@@ -30,8 +34,8 @@ Les documents de référence (PRD, RFC, ADR 001 à 024, user stories, plan) sont
 2. Lot 2 sans écran : fermetures (US-605) et paramètres (US-606 à US-608 : équité, sources,
    dates de saison) ; les valeurs par défaut du code s'appliquent en attendant.
 3. Parcours navigateur de l'US-906 (seul `tests/Browser/SanteTest.php` existe).
-4. Vérifier avec un vrai assistant IA que l'en-tête `Authorization` arrive bien sur `/mcp` :
-   OVH ne l'a pas transmis à la route de migration le 14 novembre (d'où `X-Jeton-Deploiement`).
+4. Essayer une réservation par l'assistant IA : la lecture marche en production depuis la PR #74
+   (`/.well-known` laissé passer par `public/.htaccess`).
 5. US-206 (abonnement iCal), US-507 (rappel avant séjour) ; bulletin d'avalanche à vérifier en
    saison (mi-décembre).
 6. Fin de saison : supprimer `www-grr` et les tables GRR (`grr:supprimer-tables --confirmer`).
