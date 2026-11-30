@@ -26,8 +26,8 @@ dans `CLAUDE.md` ; ce fichier dit où on en est. À mettre à jour à chaque ét
 
 ### Reste à faire avant la bascule
 
-1. **T10** : tâche planifiée OVH (`narbonnaise-v2/actuelle/artisan schedule:run`, PHP 8.5, toutes
-   les heures), puis constater deux passages (`/sante`).
+1. **T10** : tâche planifiée OVH créée le 30 nov. 2026 (`narbonnaise-v2/actuelle/planificateur.php`,
+   PHP 8.5, « 17 * * * * ») ; constater deux passages (`/sante`).
 2. **E-mails en spam** : diagnostic mail-tester depuis le site pendant une répétition ; l'annonce
    demande aux membres d'ajouter l'adresse d'envoi à leurs contacts.
 3. **Deuxième répétition vers le 9 décembre** (une autre vers le 23 novembre si besoin), avec recette

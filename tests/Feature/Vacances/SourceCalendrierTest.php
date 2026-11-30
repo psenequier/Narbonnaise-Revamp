@@ -37,9 +37,9 @@ it('US-401-P2 lance la tâche le 1er du mois, et pas les autres jours', function
         ->filter(fn ($e) => str_contains((string) $e->command, 'vacances:verifier'))
         ->contains(fn ($e) => $e->isDue(app()));
 
-    $this->travelTo(new DateTimeImmutable('2026-12-01 04:00', new DateTimeZone('Europe/Paris')));
+    $this->travelTo(new DateTimeImmutable('2026-12-01 04:17', new DateTimeZone('Europe/Paris')));
     expect($prevue())->toBeTrue();
-    $this->travelTo(new DateTimeImmutable('2026-12-02 04:00', new DateTimeZone('Europe/Paris')));
+    $this->travelTo(new DateTimeImmutable('2026-12-02 04:17', new DateTimeZone('Europe/Paris')));
     expect($prevue())->toBeFalse();
 });
 

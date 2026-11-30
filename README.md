@@ -188,6 +188,7 @@ racine FTP/
 - **Tâche planifiée OVH**, à créer dans l'espace client :
   - script : `narbonnaise-v2/actuelle/planificateur.php` (le formulaire OVH refuse les arguments ; ce fichier lance `artisan schedule:run`) ;
   - langage PHP 8.5, toutes les heures (c'est le minimum) ;
+  - OVH choisit la minute de passage (17 le 30/11/2026, colonne « Fréquence ») : toutes les tâches sont calées dessus. Si la tâche est recréée avec une autre minute, mettre `PLANIFICATEUR_MINUTE` dans `partage/.env` ;
   - OVH coupe une exécution au bout de 60 minutes et désactive la tâche après 10 échecs consécutifs ;
   - le rapport d'erreur n'arrive qu'une fois par jour, la nuit. `/sante` signale un retard de plus de 2 heures.
 - **Envoi des e-mails.** Ils partent par le SMTP MX Plan (`ssl0.ovh.net:465`). OVH ne publie pas de plafond officiel ; la communauté cite environ 200 envois par heure et par compte. L'application s'en tient à 150 par heure (file `emails_sortants`). Ceux d'une réservation partent tout de suite ; la tâche planifiée reprend les autres. L'écran **Admin → E-mails** montre les derniers envois et leurs erreurs, envoie un e-mail de test et règle la redirection des essais (sinon `MAIL_REDIRIGER_VERS`).

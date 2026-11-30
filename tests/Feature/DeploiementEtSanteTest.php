@@ -113,3 +113,15 @@ it('T10 fournit à la tâche planifiée OVH un script sans argument qui lance sc
     // Le script est bien envoyé avec chaque version (deployer.sh n'exclut que .git, node_modules, tests, storage et .env).
     expect(file_get_contents(base_path('deploiement/deployer.sh')))->not->toMatch('/--exclude-glob\s+\S*planificateur/');
 });
+
+it('T10 cale toutes les tâches sur la minute à laquelle OVH lance la tâche planifiée', function () {
+    // OVH lance la cron une fois par heure, à une minute qu'il choisit (17 le 30 nov. 2026) :
+    // une tâche réglée sur une autre minute ne serait jamais lancée.
+    $minute = (string) config('chamrousse.planificateur_minute');
+    $taches = app(Illuminate\Console\Scheduling\Schedule::class)->events();
+
+    expect($minute)->toBe('17')->and($taches)->not->toBeEmpty();
+    foreach ($taches as $tache) {
+        expect(explode(' ', $tache->expression)[0])->toBe($minute, (string) $tache->getSummaryForDisplay());
+    }
+});
