@@ -65,6 +65,18 @@ it('US-101-N3 renvoie 429 à la 6e tentative et refuse le bon mot de passe penda
     $this->assertAuthenticatedAs($membre);
 });
 
+it('US-101-N3 bloque aussi un même e-mail visé depuis des adresses IP changeantes', function () {
+    $membre = User::factory()->create();
+    foreach (range(1, 20) as $i) {
+        $this->withHeader('X-Forwarded-For', '203.0.113.'.$i)
+            ->post('/login', ['email' => $membre->email, 'password' => 'faux']);
+    }
+
+    $this->withHeader('X-Forwarded-For', '198.51.100.7')
+        ->post('/login', ['email' => $membre->email, 'password' => MDP_TEST])->assertStatus(429);
+    $this->assertGuest();
+});
+
 it('US-101-N4 redirige sans session vers la connexion et refuse un formulaire sans jeton CSRF', function () {
     $this->get('/profil')->assertRedirect('/login');
 
