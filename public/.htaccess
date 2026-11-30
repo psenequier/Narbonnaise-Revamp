@@ -22,7 +22,9 @@ Options -Indexes -MultiViews
     RewriteRule ^ index.php [L]
 </IfModule>
 
-# Fichiers cachés (.ovhconfig, etc.) jamais servis.
-<FilesMatch "^\.">
+# Fichiers cachés (.ovhconfig, etc.) jamais servis. Sauf .well-known : Apache traite ce
+# dossier absent comme un nom de fichier, et le refus bloquait la découverte OAuth de /mcp
+# (403 sur /.well-known/oauth-authorization-server, vu le 30 nov. 2026). Laravel y répond.
+<FilesMatch "^\.(?!well-known$)">
     Require all denied
 </FilesMatch>
