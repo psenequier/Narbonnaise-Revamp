@@ -104,6 +104,9 @@ final class GoogleController
 
     private function versGoogle(): RedirectionExterne
     {
+        // Sans identifiants OAuth (partage/.env), Google répondrait « Missing required parameter: client_id ».
+        abort_if(blank(config('services.google.client_id')), 404);
+
         /** @var \Laravel\Socialite\Two\GoogleProvider $fournisseur */
         $fournisseur = Socialite::driver('google');
 
