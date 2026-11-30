@@ -6,6 +6,11 @@ dossier racine : on remplace le dossier `www` par un lien vers le nouveau site, 
 retour arrière remet `www` en place. GRR et ses tables `NAR_*` ne sont jamais modifiés par le
 nouveau site.
 
+**Bascule définitive faite le 30 novembre 2026 au soir**, après cette seule répétition : `www` est
+le lien vers le nouveau site, GRR est gardé dans `www-grr` jusqu'à la fin de la saison,
+`REPRISE_GRR=non` et `GRR_REPRISE=fermee`. Cette page sert désormais au retour arrière d'urgence
+et garde la mémoire de la procédure.
+
 Première répétition réussie de bout en bout le 15 novembre 2026 (environ 1 h 15, comptes,
 réservations et attributions repris sans rejet). Les leçons de cette nuit et des essais ratés
 des 10 et 11 novembre sont dans « Pièges vus en répétition », en bas de page.
@@ -131,7 +136,7 @@ le déploiement suivant renvoie alors tous les fichiers (environ 15 minutes au l
 - **OPcache d'OVH** peut servir l'ancien code quelques minutes après un déploiement : une erreur
   qui disparaît seule n'est pas forcément à corriger.
 - **Contrôle de fin** (`/sante`) : base et cache doivent répondre ; une tâche planifiée qui n'a
-  encore jamais tourné n'est qu'un avertissement (la tâche OVH T10 reste à créer).
+  encore jamais tourné n'est qu'un avertissement (tâche OVH T10 créée le 30 nov. 2026).
 - **Approbation avant le lien SFTP** : le contrôle de fin tombe sur GRR (404). Poser le lien,
   puis « Re-run failed jobs ».
 - **Journal du serveur** : `partage/storage/logs/laravel-AAAA-MM-JJ.log`, à lire en SFTP (`get`).

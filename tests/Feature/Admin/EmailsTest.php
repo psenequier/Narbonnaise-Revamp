@@ -12,7 +12,7 @@ beforeEach(function () {
     config(['mail.rediriger_vers' => '']);
 });
 
-it('montre les derniers envois et leur état aux admins', function () {
+it('US-609-P1 montre les derniers envois et leur état aux admins', function () {
     $boite = app(BoiteEnvoi::class);
     $boite->deposer('reservation.confirmation', ['membre@example.test'], [], []);
     $id = $boite->deposer('admin.panne', ['admin@example.test'], [], ['intro' => 'x']);
@@ -26,7 +26,7 @@ it('montre les derniers envois et leur état aux admins', function () {
         ->assertSee('Connexion SMTP refusée');
 });
 
-it('refuse l\'écran E-mails aux membres', function () {
+it('US-609-N1 refuse l\'écran E-mails aux membres', function () {
     $this->actingAs(User::factory()->create());
 
     $this->get('/admin/emails')->assertForbidden();
@@ -34,7 +34,7 @@ it('refuse l\'écran E-mails aux membres', function () {
     $this->post('/admin/emails/test')->assertForbidden();
 });
 
-it('redirige tous les e-mails vers l\'adresse choisie par un admin, puis revient au serveur', function () {
+it('US-609-P2 redirige tous les e-mails vers l\'adresse choisie par un admin, puis revient au serveur', function () {
     config(['mail.rediriger_vers' => 'serveur@example.test']);
     $this->actingAs(unAdmin());
     expect(app(Redirection::class)->adresse())->toBe('serveur@example.test');
@@ -51,7 +51,7 @@ it('redirige tous les e-mails vers l\'adresse choisie par un admin, puis revient
     expect(app(Redirection::class)->adresse())->toBe('serveur@example.test');
 });
 
-it('ne coupe la redirection qu\'avec la case cochée', function () {
+it('US-609-N2 ne coupe la redirection qu\'avec la case cochée', function () {
     config(['mail.rediriger_vers' => 'serveur@example.test']);
     $this->actingAs(unAdmin());
 
@@ -65,13 +65,13 @@ it('ne coupe la redirection qu\'avec la case cochée', function () {
         ->and(config('mail.to'))->toBeNull();
 });
 
-it('refuse une adresse de redirection invalide', function () {
+it('US-609-N3 refuse une adresse de redirection invalide', function () {
     $this->actingAs(unAdmin());
 
     $this->put('/admin/emails/redirection', ['mode' => 'adresse', 'adresse' => 'pas-une-adresse'])->assertSessionHasErrors('adresse');
 });
 
-it('envoie tout de suite un e-mail de test à l\'admin', function () {
+it('US-609-P3 envoie tout de suite un e-mail de test à l\'admin', function () {
     $admin = unAdmin(['email' => 'admin@example.test']);
     $this->actingAs($admin);
 
