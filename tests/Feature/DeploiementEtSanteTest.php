@@ -125,3 +125,14 @@ it('T10 cale toutes les tâches sur la minute à laquelle OVH lance la tâche pl
         expect(explode(' ', $tache->expression)[0])->toBe($minute, (string) $tache->getSummaryForDisplay());
     }
 });
+
+it('laisse passer /.well-known (découverte OAuth de /mcp) mais refuse les autres fichiers cachés sous Apache', function () {
+    $htaccess = (string) file_get_contents(public_path('.htaccess'));
+    expect(preg_match('/<FilesMatch "([^"]+)">\s*Require all denied/', $htaccess, $m))->toBe(1);
+    $motif = '/'.$m[1].'/';
+
+    foreach (['.ovhconfig', '.htaccess', '.env', '.git'] as $cache) {
+        expect(preg_match($motif, $cache))->toBe(1, $cache);
+    }
+    expect(preg_match($motif, '.well-known'))->toBe(0);
+});
