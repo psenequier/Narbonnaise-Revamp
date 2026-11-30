@@ -94,3 +94,12 @@ it('US-907-N3 la migration ne dépend ni des sessions ni du cache, absents avant
         ->and(implode(' ', $middlewares))->not->toContain('ThrottleRequests')
         ->and($middlewares)->not->toContain(App\Http\Middleware\CompteActif::class);
 });
+
+it('règle la session MySQL en UTC : l\'heure du journal écrite par MySQL est celle du site', function () {
+    expect(\Illuminate\Support\Facades\DB::selectOne('SELECT @@session.time_zone AS fuseau')->fuseau)->toBe('+00:00');
+
+    \App\Models\Journal::ecrire('essai.fuseau', null, []);
+    $entree = \App\Models\Journal::query()->where('action', 'essai.fuseau')->sole();
+
+    expect(abs($entree->cree_le->diffInSeconds(now())))->toBeLessThan(60);
+});
