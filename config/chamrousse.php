@@ -36,4 +36,9 @@ return [
 
     // Dossier des archives, hors du dossier publié ; vide = storage/app/exports.
     'dossier_exports' => env('EXPORTS_DOSSIER', ''),
+
+    // T10 : minute à laquelle OVH lance la tâche planifiée (« 17 * * * * » dans l'espace client,
+    // vu le 30 nov. 2026 ; OVH la choisit, on ne peut pas la régler). Toutes les tâches de
+    // routes/console.php sont calées sur cette minute. À changer si la tâche OVH est recréée.
+    'planificateur_minute' => (int) env('PLANIFICATEUR_MINUTE', 17),
 ];
