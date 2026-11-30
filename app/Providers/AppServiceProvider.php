@@ -16,6 +16,12 @@ class AppServiceProvider extends ServiceProvider
     {
         // US-101-P2 : « rester connecté » vaut 30 jours, pas plus (en minutes).
         config(['auth.guards.web.remember' => 60 * 24 * 30]);
+
+        // Session MySQL en UTC, comme le site (heures converties en Europe/Paris à l'affichage).
+        // Sans ce réglage, MySQL chez OVH écrit les colonnes « useCurrent » à l'heure de Paris, que
+        // le site relit comme de l'UTC : journal décalé d'1 h en hiver, 2 h en été (vu le 30 nov. 2026).
+        // « +00:00 » plutôt que « UTC » : accepté même sans tables de fuseaux chargées dans MySQL.
+        config(['database.connections.mysql.timezone' => '+00:00']);
     }
 
     public function boot(): void
