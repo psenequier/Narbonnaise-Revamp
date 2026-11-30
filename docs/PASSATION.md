@@ -161,10 +161,9 @@ user stories à jour sont dans `contexte/` (privé). Changements :
 
 ## Questions ouvertes (à trancher avec Pascal, données dans GRR)
 
-- Deux réservations GRR finissent à 12 h un lundi : lues aujourd'hui comme s'arrêtant avant la
-  « Journée » du départ. À confirmer.
-- Une entrée GRR décrit un échange entre deux lignées : vérifier à quelle lignée la reprise
-  doit l'attribuer.
+- Tranché par Pascal le 30 nov. 2026 : une fin à 12 h (comme deux réservations finissant un
+  lundi) s'arrête bien avant la « Journée » du départ ; une attribution « X (échange Y) » va à
+  la lignée X, celle qui occupe l'appartement.
 - Le domaine principal pointe encore sur la page « Site en construction » d'OVH : son champ A
   est à corriger avant la bascule (US-805-P2).
 
