@@ -103,3 +103,13 @@ it('règle la session MySQL en UTC : l\'heure du journal écrite par MySQL est c
 
     expect(abs($entree->cree_le->diffInSeconds(now())))->toBeLessThan(60);
 });
+
+it('T10 fournit à la tâche planifiée OVH un script sans argument qui lance schedule:run, hors du dossier public', function () {
+    $script = base_path('planificateur.php');
+    expect($script)->toBeFile()
+        ->and(file_get_contents($script))->toContain("'schedule:run'")->toContain("require __DIR__.'/artisan'")
+        ->and(public_path('planificateur.php'))->not->toBeFile();
+
+    // Le script est bien envoyé avec chaque version (deployer.sh n'exclut que .git, node_modules, tests, storage et .env).
+    expect(file_get_contents(base_path('deploiement/deployer.sh')))->not->toContain('planificateur');
+});
