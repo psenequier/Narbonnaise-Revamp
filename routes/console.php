@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schedule;
 // OVH lance la cron une fois par heure, à une minute qu'il choisit (config
 // chamrousse.planificateur_minute). Une tâche n'est lancée que si sa minute est
 // celle-là : toutes les heures sont donc données avec cette minute, par $a.
-$minute = (int) config('chamrousse.planificateur_minute');
+$minute = max(0, min(59, (int) config('chamrousse.planificateur_minute')));
 $a = fn (int $heure): string => sprintf('%02d:%02d', $heure, $minute);
 
 // US-910-P2 : chaque passage est noté ; la page de santé et les visites alertent après 2 h de silence.
