@@ -18,3 +18,9 @@ coverage.xml
 
 # Documents de référence privés (données réelles), jamais commis : voir CLAUDE.md
 /contexte/
+
+# Dossiers d'un autre outil sur le poste de Pascal, sans rapport avec le site (décision du 30 nov. 2026)
+/context-pack/
+/observability/
+/workflow/
+/.coda/
