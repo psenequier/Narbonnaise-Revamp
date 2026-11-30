@@ -186,7 +186,7 @@ racine FTP/
 - **Ne jamais modifier le `.ovhconfig` de la racine** (GRR, PHP 7.4, `stable64`). Le passer en 8.5 met GRR en erreur 500 (vu le 26/10/2026).
 - **Basculer** : OVH refuse de changer le dossier racine dans « Mes sites » (vu le 11/11/2026). On passe donc par SFTP : `rename www www-grr` puis `symlink narbonnaise-v2/actuelle/public www`. **Revenir à GRR** : `rm www` (le lien seulement) puis `rename www-grr www`. C'est aussi ce que font les répétitions de nuit (`deploiement/BASCULE.md`).
 - **Tâche planifiée OVH**, à créer dans l'espace client :
-  - script : `narbonnaise-v2/actuelle/artisan`, argument `schedule:run` ;
+  - script : `narbonnaise-v2/actuelle/planificateur.php` (le formulaire OVH refuse les arguments ; ce fichier lance `artisan schedule:run`) ;
   - langage PHP 8.5, toutes les heures (c'est le minimum) ;
   - OVH coupe une exécution au bout de 60 minutes et désactive la tâche après 10 échecs consécutifs ;
   - le rapport d'erreur n'arrive qu'une fois par jour, la nuit. `/sante` signale un retard de plus de 2 heures.
