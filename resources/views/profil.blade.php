@@ -55,6 +55,8 @@
         <form method="POST" action="{{ route('profil.google.delier') }}">@csrf @method('DELETE')
             <button type="submit" class="h-11 rounded-lg border border-bord px-4 font-bold">Délier</button>
         </form>
+    @elseif (! config('services.google.client_id'))
+        <p class="text-sm">La connexion avec Google n'est pas encore disponible.</p>
     @else
         <p class="text-sm">Liez un compte Google, même d'une autre adresse, pour vous connecter sans mot de passe.</p>
         <a href="{{ route('profil.google.lier') }}" class="self-start rounded-lg border border-bord px-4 py-2.5 font-bold">Lier mon compte Google</a>

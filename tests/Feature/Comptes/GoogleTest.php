@@ -117,3 +117,12 @@ it('US-107-N1 refuse un compte Google déjà lié à un autre membre', function 
 it('US-107-N2 redirige une liaison sans connexion vers la page de connexion', function () {
     $this->get('/profil/google/lier')->assertRedirect('/login');
 });
+
+it('masque la liaison Google tant que les identifiants OAuth ne sont pas configurés', function () {
+    config(['services.google.client_id' => null]);
+    $membre = User::factory()->create();
+
+    $this->actingAs($membre)->get('/profil')->assertOk()
+        ->assertDontSee('Lier mon compte Google')->assertSee('pas encore disponible');
+    $this->actingAs($membre)->get('/profil/google/lier')->assertNotFound();
+});
