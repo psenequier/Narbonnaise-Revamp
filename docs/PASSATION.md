@@ -38,7 +38,7 @@ Les documents de référence (PRD, RFC, ADR 001 à 024, user stories, plan) sont
 
 ## Critères d'acceptation
 
-325 critères sur 447 ont un test (`composer criteres`). US-410 et US-609 ont été ajoutées le
+324 critères sur 447 ont un test (`composer criteres`). US-410 et US-609 ont été ajoutées le
 30 novembre d'après le code (tests existants renommés avec leur identifiant).
 
 ## Fait et fusionné dans `main`
