@@ -111,5 +111,5 @@ it('T10 fournit à la tâche planifiée OVH un script sans argument qui lance sc
         ->and(public_path('planificateur.php'))->not->toBeFile();
 
     // Le script est bien envoyé avec chaque version (deployer.sh n'exclut que .git, node_modules, tests, storage et .env).
-    expect(file_get_contents(base_path('deploiement/deployer.sh')))->not->toContain('planificateur');
+    expect(file_get_contents(base_path('deploiement/deployer.sh')))->not->toMatch('/--exclude-glob\s+\S*planificateur/');
 });
