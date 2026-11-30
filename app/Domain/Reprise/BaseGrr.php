@@ -68,7 +68,7 @@ final class BaseGrr
         }
     }
 
-    /** « BROTTET » → « Brottet », « SENEQUIER-CROZET » → « Senequier-Crozet » ; les autres noms restent tels quels. */
+    /** « DUPONT » → « Dupont », « MARTIN-DURAND » → « Martin-Durand » ; les autres noms restent tels quels. */
     public static function nomPropre(string $nom): string
     {
         $nom = trim($nom);
@@ -162,8 +162,8 @@ final class BaseGrr
     }
 
     /**
-     * Lignée devinée d'après le premier mot du libellé (« Senequier (échange …) »,
-     * « NICOLET », « Mottin »…), sans tenir compte de la casse ni des accents. Un mot reconnu est
+     * Lignée devinée d'après le premier mot du libellé (« Dupont (échange …) »,
+     * « MARTIN », « Durand »…), sans tenir compte de la casse ni des accents. Un mot reconnu est
      * le premier mot du nom d'une lignée, ou un alias de LIGNEES_ALIAS (« Surnom:Nom de la lignée »).
      * Null si aucun ne correspond : l'admin choisira.
      *
@@ -185,7 +185,7 @@ final class BaseGrr
                 $premiers[$mot] ??= $parNom[$nom];
             }
         }
-        // Le premier mot reconnu l'emporte : « Senequier (échange Mottin) » revient à Senequier.
+        // Le premier mot reconnu l'emporte : « Dupont (échange Durand) » revient à Dupont.
         foreach (preg_split('/[^a-z0-9]+/', self::normaliser($libelle), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $mot) {
             if (isset($premiers[$mot]) && $mot !== '') {
                 return $premiers[$mot];

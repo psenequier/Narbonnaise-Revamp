@@ -70,10 +70,16 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         // US-101-N3 : 5 tentatives pour un même e-mail et une même IP, puis 15 minutes de blocage.
+        // L'IP vient d'X-Forwarded-For (trustProxies '*' chez OVH), qu'un attaquant peut changer à
+        // chaque essai : une seconde limite, par e-mail seul (20 par heure), borne alors les essais
+        // de mots de passe sur un même compte.
         RateLimiter::for('login', function (Request $request) {
-            $cle = Str::transliterate(Str::lower((string) $request->input('email')).'|'.$request->ip());
+            $email = Str::transliterate(Str::lower((string) $request->input('email')));
 
-            return Limit::perMinutes(15, 5)->by($cle);
+            return [
+                Limit::perMinutes(15, 5)->by($email.'|'.$request->ip()),
+                Limit::perHour(20)->by('email|'.$email),
+            ];
         });
     }
 }
