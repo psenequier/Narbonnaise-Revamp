@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Paramètres modifiables par les admins (écran Paramètres).
+ * Paramètres modifiables par les admins (écran Règles de réservation).
  * Valeurs par défaut : limitation des réservations désactivée (0).
  */
 final class Parametres
@@ -32,7 +32,7 @@ final class Parametres
         'source.meteofrance_bra' => 'https://public-api.meteofrance.fr/public/DPBRA/v1/massif/BRA',
         'station.massif_bra' => '8',
         'station.bulletin_avalanche' => 'https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche',
-        // Dates d'ouverture et de fermeture du domaine, par saison (modifiables dans Paramètres).
+        // Dates d'ouverture et de fermeture du domaine, par saison (modifiables dans Règles de réservation).
         'station.ouverture.2026-2027' => '2026-12-05',
         'station.fermeture.2026-2027' => '2027-04-11',
         // Texte de l'annonce de la bascule écrit par un admin (vide : texte d'origine). {date}, {duree}.

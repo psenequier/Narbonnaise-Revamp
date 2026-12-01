@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mise à jour en cours – Chamrousse</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<noscript><meta http-equiv="refresh" content="30"></noscript>
+<style>
+@font-face{font-family:"Nunito Sans";font-weight:400;font-display:swap;src:url(/fonts/nunito-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:700;font-display:swap;src:url(/fonts/nunito-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:800;font-display:swap;src:url(/fonts/nunito-sans-latin-800-normal.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+html{background:#1F4D3A}
+body{font-family:"Nunito Sans",system-ui,sans-serif;font-size:17px;line-height:1.5;color:#fff;background:#1F4D3A;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+header{padding:28px 40px}
+.logo{display:block;height:52px;width:auto;background:#fff;border-radius:16px;padding:6px 14px 6px 6px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 20px 0}
+.sur{font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#A8D3E6;font-size:15px}
+h1{font-size:44px;font-weight:800;line-height:1.1;margin:8px 0 12px}
+.texte{color:#D6E6DC;max-width:560px}
+.heure{display:inline-flex;align-items:center;gap:8px;margin:18px 0 24px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 18px;font-weight:700}
+.point{width:10px;height:10px;border-radius:50%;background:#A8D3E6;animation:point 1.6s ease-in-out infinite}
+@keyframes point{50%{opacity:.25}}
+.ligne{display:block;width:calc(100% + 40px);margin:auto -20px 0;max-height:max(300px, calc(100vh - 400px))}
+.ligne text{font-family:"Nunito Sans",system-ui,sans-serif;font-size:18px}
+/* Progression : la cabine part du temps déjà écoulé depuis le début de la maintenance (délai négatif). */
+.cab{animation:monte var(--duree) linear var(--depart) forwards}
+@keyframes monte{from{transform:translate(0,0)}to{transform:translate(980px,-180px)}}
+.fait{stroke-dasharray:1000;stroke-dashoffset:1000;animation:trace var(--duree) linear var(--depart) forwards}
+@keyframes trace{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){
+  .cab,.fait,.point{animation:none}
+  .cab{transform:translate(calc(980px * var(--p)),calc(-180px * var(--p)))}
+  .fait{stroke-dashoffset:calc(1000 * (1 - var(--p)))}
+}
+footer{background:#163829;padding:14px 20px;text-align:center;font-size:16px;color:#D6E6DC}
+@media (max-width:600px){
+  header{padding:18px 16px}.logo{height:44px}h1{font-size:31px}
+  .ligne text{font-size:40px}
+}
+</style>
+</head>
+<body style="--duree:{{DUREE}}s;--depart:-{{ECOULE}}s;--p:{{PROGRESSION}}">
+<header><img class="logo" src="/images/logo.svg" alt="Chamrousse – Réservations" width="260" height="64"></header>
+<main>
+<p class="sur">Mise à jour en cours</p>
+<h1>Le site remonte la pente</h1>
+<p class="texte">Une nouvelle version s'installe. Vos réservations sont gardées et cette page se recharge toute seule.</p>
+<p class="heure" role="status"><span class="point" aria-hidden="true"></span>{{ARRIVEE}}</p>
+<svg class="ligne" viewBox="0 0 1200 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <path d="M0 360 L160 300 L330 350 L520 250 L700 330 L880 240 L1060 300 L1200 260 L1200 430 L0 430Z" fill="#2E6648"/>
+ <path d="M0 395 L220 350 L420 390 L640 340 L860 395 L1080 350 L1200 375 L1200 430 L0 430Z" fill="#163829"/>
+ <rect x="104" y="290" width="12" height="140" fill="#0F2A1E"/><rect x="80" y="284" width="60" height="12" rx="3" fill="#0F2A1E"/>
+ <rect x="1084" y="110" width="12" height="320" fill="#0F2A1E"/><rect x="1060" y="104" width="60" height="12" rx="3" fill="#0F2A1E"/>
+ <line x1="110" y1="290" x2="1090" y2="110" stroke="#9FB8A9" stroke-width="3"/>
+ <line class="fait" x1="110" y1="290" x2="1090" y2="110" stroke="#F2D06B" stroke-width="5" stroke-linecap="round"/>
+ <text x="70" y="270" fill="#D6E6DC" font-weight="700">Départ</text>
+ <text x="1130" y="88" fill="#F2D06B" font-weight="800" text-anchor="end">Site disponible</text>
+ <g class="cab"><g transform="translate(110 290)"><g transform="translate(-30 -2) scale(0.7)">
+    <rect x="22" y="0" width="40" height="10" rx="4" fill="#1E1E1E"/>
+    <path d="M30 8 L46 8 L84 52 L84 128 Q84 146 66 146 L44 146 L44 136 L74 136 L74 56 Z" fill="#1E1E1E"/>
+    <g fill="#3A3A3A"><circle cx="79" cy="70" r="2.5"/><circle cx="79" cy="84" r="2.5"/><circle cx="79" cy="98" r="2.5"/><circle cx="79" cy="112" r="2.5"/></g>
+    <path d="M12 150 Q12 142 20 142 L108 142 Q118 142 118 150 L118 248 Q118 256 110 256 L18 256 Q12 256 12 250 Z" fill="#E0461F"/>
+    <path d="M98 143 L118 148 L118 250 L98 256 Z" fill="#B8381A"/>
+    <path d="M12 150 Q12 142 20 142 L108 142 Q118 142 118 150 L118 152 L12 152 Z" fill="#A8311A"/>
+    <g fill="#2B2F33"><rect x="16" y="156" width="25" height="50" rx="2"/><rect x="44" y="156" width="25" height="50" rx="2"/><rect x="72" y="156" width="23" height="50" rx="2"/></g>
+    <rect x="101" y="157" width="13" height="48" rx="2" fill="#3A3F44"/>
+    <rect x="44" y="178" width="25" height="3" fill="#E0461F"/>
+    <path d="M19 158 L27 158 L19 186 Z" fill="#8A97A3"/><path d="M75 158 L82 158 L75 182 Z" fill="#8A97A3"/>
+    <rect x="104" y="214" width="5" height="9" rx="1" fill="#A8311A"/>
+    <rect x="12" y="246" width="106" height="3" fill="#FFFFFF"/>
+  </g></g></g>
+</svg>
+</main>
+<footer>Toujours fermé dans 10 minutes ? Prévenez l'un des administrateurs.</footer>
+<script>
+// Toutes les 15 secondes, on demande la page sans la recharger ; dès qu'elle ne répond plus 503, on recharge.
+setInterval(function () {
+  fetch(location.href, { method: 'HEAD', cache: 'no-store' })
+    .then(function (r) { if (r.status !== 503) { location.reload(); } })
+    .catch(function () {});
+}, 15000);
+</script>
+</body>
+</html>

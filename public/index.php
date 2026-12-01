@@ -16,7 +16,9 @@ if (chamrousse_bloque_par_maintenance($down, (string) ($_SERVER['REQUEST_URI'] ?
     http_response_code(503);
     header('Retry-After: 120');
     header('Content-Type: text/html; charset=utf-8');
-    echo '<!doctype html><meta charset="utf-8"><title>Mise à jour</title><p>Le site est en cours de mise à jour. Réessayez dans deux minutes.</p>';
+    header('Cache-Control: no-store');
+    header("Content-Security-Policy: default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+    echo chamrousse_page_maintenance($down, time());
     exit;
 }
 

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('titre', 'Paramètres')
+@section('titre', 'Règles de réservation')
 @php($champ = 'h-11 w-24 rounded-lg border border-bord-fort bg-white px-3 text-right font-normal tabular-nums')
 @php($fmt = fn (DateTimeImmutable $d) => \App\Domain\Equite\RegleEquite::dateLongue($d))
 @section('contenu')

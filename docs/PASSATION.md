@@ -33,7 +33,7 @@ Les documents de référence (PRD, RFC, ADR 001 à 024, user stories, plan) sont
 1. Constater deux passages de la tâche planifiée (T03, T10).
 2. Lot 2 sans écran : paramètres (US-606 à US-608 : sources, dates de saison) ; les valeurs par
    défaut du code s'appliquent en attendant. La limitation des réservations et les fermetures ont
-   leur écran depuis le 1er décembre (Admin → Paramètres, voir plus bas).
+   leur écran depuis le 1er décembre (Admin → Règles de réservation, voir plus bas).
 3. Parcours navigateur de l'US-906 (seul `tests/Browser/SanteTest.php` existe).
 4. Essayer une réservation par l'assistant IA : la lecture marche en production depuis la PR #74
    (`/.well-known` laissé passer par `public/.htaccess`).
@@ -62,7 +62,7 @@ Décisions de Pascal :
 
 ## Limitation des réservations (1er décembre 2026)
 
-Décisions de Pascal du 1er décembre 2026, écran Admin → Paramètres :
+Décisions de Pascal du 1er décembre 2026, écran Admin → Règles de réservation :
 - les règles ne visent que les dates **de la saison** (ouverture → fermeture de la station,
   paramètres `station.ouverture/fermeture.AAAA-AAAA`, sinon 1er décembre → 30 avril), hors
   vacances attribuées ; hors saison, aucune limite ;
@@ -76,7 +76,7 @@ Décisions de Pascal du 1er décembre 2026, écran Admin → Paramètres :
 
 ## Fermetures de l'appartement (1er décembre 2026)
 
-US-605, décisions de Pascal du 1er décembre 2026, carte de l'écran Admin → Paramètres
+US-605, décisions de Pascal du 1er décembre 2026, carte de l'écran Admin → Règles de réservation
 (`ServiceFermetures`, `FermeturesController`) :
 - jours entiers (journées et nuits) ; motif obligatoire, visible par tous les membres (calendrier,
   infobulle, détail du jour, message de refus d'une réservation) ;

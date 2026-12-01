@@ -83,7 +83,7 @@ final class ServiceFermetures
             $creneaux,
             'admin.conflits_fermeture',
             'Une fermeture de l\'appartement ('.$fermeture->periode().', « '.$motif.' ») englobe des réservations existantes. '
-                .'Aucune n\'a été annulée : décidez pour chacune depuis Admin → Paramètres.',
+                .'Aucune n\'a été annulée : décidez pour chacune depuis Admin → Règles de réservation.',
             route('admin.parametres'),
             memeMaintenues: true,
         );
