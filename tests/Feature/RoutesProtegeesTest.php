@@ -18,6 +18,8 @@ const ROUTES_PUBLIQUES = [
     // Épique 10 : découverte, enregistrement et jetons OAuth des assistants IA (ADR 020) ;
     // /mcp exige le jeton d'un assistant (middleware « auth.assistant »).
     '.well-known/oauth-protected-resource/{chemin?}', '.well-known/oauth-authorization-server', 'oauth/enregistrer', 'oauth/jeton',
+    // US-206 : flux d'agenda en lecture seule, protégé par le jeton secret du lien (404 sinon).
+    'agenda/{jeton}.ics',
 ];
 
 it('US-901-N2 exige une connexion sur toute route hors liste blanche', function () {

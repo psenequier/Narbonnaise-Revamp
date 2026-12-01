@@ -23,6 +23,7 @@ final class MessageSite extends Mailable
         'reservation.mouvement' => 'Du changement sur vos créneaux',
         'reservation.information' => 'Nouvelles réservations à l\'appartement',
         'reservation.action_admin' => 'Un admin a agi sur votre réservation',
+        'reservation.rappel' => 'Votre séjour approche',
         'admin.emails_non_remis' => 'E-mails non remis depuis 24 heures',
         'admin.anomalies' => 'Anomalies dans les créneaux',
         'admin.source_vacances' => 'Calendrier scolaire : la source officielle est en échec',
@@ -45,7 +46,10 @@ final class MessageSite extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: self::sujet($this->gabarit));
+        // Un sujet précis peut venir des données (rappel avant séjour : « Votre séjour commence vendredi 12 février »).
+        $sujet = $this->donnees['sujet'] ?? null;
+
+        return new Envelope(subject: is_string($sujet) && $sujet !== '' ? $sujet : self::sujet($this->gabarit));
     }
 
     public static function sujet(string $gabarit): string

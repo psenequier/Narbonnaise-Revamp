@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property \Illuminate\Support\Carbon|null $annulee_le
  * @property \Illuminate\Support\Carbon|null $en_conflit_le
  * @property \Illuminate\Support\Carbon|null $conflit_maintenu_le
+ * @property \Illuminate\Support\Carbon|null $rappel_envoye_le
  */
 class Reservation extends Model
 {
@@ -31,7 +32,7 @@ class Reservation extends Model
 
     protected function casts(): array
     {
-        return ['annulee_le' => 'datetime', 'en_conflit_le' => 'datetime', 'conflit_maintenu_le' => 'datetime'];
+        return ['annulee_le' => 'datetime', 'en_conflit_le' => 'datetime', 'conflit_maintenu_le' => 'datetime', 'rappel_envoye_le' => 'datetime'];
     }
 
     /** @return BelongsTo<User, $this> */
