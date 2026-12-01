@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Domain;
 
 use App\Domain\Equite\RegleEquite;
+use App\Domain\Equite\Saison;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Paramètres modifiables par les admins (écran Paramètres).
- * Valeurs par défaut : règles d'équité désactivées (0).
+ * Valeurs par défaut : limitation des réservations désactivée (0).
  */
 final class Parametres
 {
@@ -18,6 +19,8 @@ final class Parametres
         'equite.delai_maximal_jours' => '0',
         'equite.seuil_reservations' => '0',
         'equite.delai_reduit_jours' => '0',
+        // Seuil propre à la période entre les vacances de Noël et de février (décision du 1er déc. 2026).
+        'equite.seuil_entre_vacances' => '0',
         'source.calendrier_scolaire' => 'https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records',
         'source.open_meteo' => 'https://api.open-meteo.com/v1/forecast',
         'station.latitude' => '45.1232',
@@ -68,7 +71,22 @@ final class Parametres
             $this->entier('equite.delai_maximal_jours'),
             $this->entier('equite.seuil_reservations'),
             $this->entier('equite.delai_reduit_jours'),
+            $this->entier('equite.seuil_entre_vacances'),
         );
+    }
+
+    /**
+     * Saison de ski dont l'année contient cette date (de septembre à août), avec ses dates
+     * d'ouverture et de fermeture ; sans dates saisies, du 1er décembre au 30 avril.
+     */
+    public function saisonDe(\DateTimeImmutable $jour): Saison
+    {
+        $a = Saison::anneeDe($jour);
+        $libelle = $a.'-'.($a + 1);
+        $ouverture = $this->facultatif("station.ouverture.{$libelle}") ?: "{$a}-12-01";
+        $fermeture = $this->facultatif("station.fermeture.{$libelle}") ?: ($a + 1).'-04-30';
+
+        return new Saison($libelle, new \DateTimeImmutable($ouverture), new \DateTimeImmutable($fermeture));
     }
 
     /** Changement d'un paramètre par un admin, tracé avec les valeurs avant et après (US-604-P1). */

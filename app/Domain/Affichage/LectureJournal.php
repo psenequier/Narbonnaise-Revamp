@@ -112,7 +112,8 @@ final class LectureJournal
 
     private const PARAMETRES = [
         'equite.delai_maximal_jours' => 'Réservation au plus tôt (jours avant)',
-        'equite.seuil_reservations' => 'Seuil de réservations à venir',
+        'equite.seuil_reservations' => 'Seuil de séjours dans la saison',
+        'equite.seuil_entre_vacances' => 'Seuil de séjours entre Noël et février',
         'equite.delai_reduit_jours' => 'Délai réduit au-delà du seuil (jours)',
         'source.calendrier_scolaire' => 'Adresse du calendrier scolaire',
         'source.open_meteo' => 'Adresse de la météo',

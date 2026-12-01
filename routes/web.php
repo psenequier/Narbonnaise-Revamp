@@ -86,6 +86,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/utilisateurs/{user}/supprimer', [UtilisateursController::class, 'supprimer'])->name('utilisateurs.supprimer');
         Route::post('/utilisateurs/{user}/reinitialisation', [UtilisateursController::class, 'reinitialisation'])->name('utilisateurs.reinitialisation');
 
+        // Paramètres : limitation des réservations (US-310, US-311).
+        Route::get('/parametres', [\App\Http\Controllers\Admin\ParametresController::class, 'index'])->name('parametres');
+        Route::put('/parametres/limitation', [\App\Http\Controllers\Admin\ParametresController::class, 'limitation'])->name('parametres.limitation');
+
         // E-mails : redirection pendant les essais, e-mail de test, derniers envois.
         Route::get('/emails', [EmailsController::class, 'index'])->name('emails');
         Route::put('/emails/redirection', [EmailsController::class, 'redirection'])->name('emails.redirection');

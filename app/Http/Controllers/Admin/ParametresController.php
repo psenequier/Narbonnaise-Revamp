@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin;
+
+use App\Domain\Equite\RegleEquite;
+use App\Domain\Parametres;
+use App\Models\User;
+use DateTimeImmutable;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Écran Admin → Paramètres : limitation des réservations (US-310, US-311), en saison
+ * seulement (décisions de Pascal du 1er déc. 2026). Chaque changement est journalisé avec
+ * l'ancienne et la nouvelle valeur (US-604-P1, par Parametres::modifier).
+ */
+final class ParametresController
+{
+    /** Champ du formulaire → clé du paramètre. */
+    public const LIMITATION = [
+        'delai_maximal' => 'equite.delai_maximal_jours',
+        'seuil' => 'equite.seuil_reservations',
+        'seuil_entre_vacances' => 'equite.seuil_entre_vacances',
+        'delai_reduit' => 'equite.delai_reduit_jours',
+    ];
+
+    /** 3 ans au plus : une valeur plus grande est sûrement une faute de frappe. */
+    private const MAXIMUM = 1095;
+
+    public function index(Parametres $parametres): View
+    {
+        $aujourdhui = DateTimeImmutable::createFromInterface(now('Europe/Paris')->startOfDay());
+        $saison = $parametres->saisonDe($aujourdhui);
+        if ($aujourdhui->format('Y-m-d') > $saison->fin->format('Y-m-d')) {
+            $saison = $parametres->saisonDe($aujourdhui->modify('+1 year')); // saison terminée : on montre la suivante
+        }
+
+        return view('admin.parametres', [
+            'regle' => $parametres->regleEquite(),
+            'entreVacances' => \App\Domain\Equite\Saison::entreVacances($saison->libelle),
+            'saison' => $saison,
+            'aujourdhui' => $aujourdhui,
+        ]);
+    }
+
+    public function limitation(Request $request, Parametres $parametres): RedirectResponse
+    {
+        $regles = [];
+        foreach (array_keys(self::LIMITATION) as $champ) {
+            $regles[$champ] = ['required', 'integer', 'min:0', 'max:'.self::MAXIMUM];
+        }
+        $valide = $request->validate($regles, [
+            '*.required' => 'Indiquez un nombre (0 pour couper la règle).',
+            '*.integer' => 'Indiquez un nombre entier de 0 à '.self::MAXIMUM.'.',
+            '*.min' => 'Indiquez un nombre entier de 0 à '.self::MAXIMUM.'.',
+            '*.max' => 'Indiquez un nombre entier de 0 à '.self::MAXIMUM.'.',
+        ]);
+
+        /** @var User $admin */
+        $admin = $request->user();
+        $changes = 0;
+        foreach (self::LIMITATION as $champ => $cle) {
+            $valeur = (string) (int) $valide[$champ];
+            if ($parametres->lire($cle) !== $valeur) {
+                $parametres->modifier($cle, $valeur, $admin);
+                $changes++;
+            }
+        }
+
+        return redirect()->route('admin.parametres')
+            ->with('status', $changes > 0 ? 'Réglages enregistrés.' : 'Aucun changement.');
+    }
+
+    /** Texte « En clair » de l'écran, d'après les réglages enregistrés. */
+    public static function enClair(RegleEquite $regle, DateTimeImmutable $aujourdhui, string $saison): string
+    {
+        $phrases = [];
+        if ($regle->delaiMaximalJours > 0) {
+            $phrases[] = "aujourd'hui, on peut réserver en saison jusqu'au "
+                .RegleEquite::dateLongue($aujourdhui->modify("+{$regle->delaiMaximalJours} days"));
+        } else {
+            $phrases[] = "pas de délai maximal : on peut réserver toute la saison dès qu'elle est ouverte";
+        }
+        if ($regle->regleMultipleActive()) {
+            $phrases[] = 'chacun fait '.RegleEquite::sejours($regle->seuilReservations)." librement dans la saison {$saison}, puis "
+                ."ne réserve plus qu'au plus {$regle->delaiReduitJours} jours à l'avance, donc aujourd'hui jusqu'au "
+                .RegleEquite::dateLongue($aujourdhui->modify("+{$regle->delaiReduitJours} days"));
+        } else {
+            $phrases[] = 'pas de limite pour les membres qui réservent souvent';
+        }
+        if ($regle->regleEntreVacancesActive()) {
+            $phrases[] = 'entre les vacances de Noël et de février, '.RegleEquite::sejours($regle->seuilEntreVacances).' librement, '
+                ."puis {$regle->delaiReduitJours} jours à l'avance au plus";
+        }
+        if ($regle->regleMultipleActive() || $regle->regleEntreVacancesActive()) {
+            $phrases[] = "dans les {$regle->delaiReduitJours} derniers jours, tout le monde peut réserver";
+        }
+
+        return ucfirst(implode(' ; ', $phrases)).'. Hors saison, pas de limite.';
+    }
+}
