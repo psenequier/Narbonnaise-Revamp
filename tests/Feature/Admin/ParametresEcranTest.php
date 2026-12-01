@@ -4,7 +4,7 @@ use App\Domain\Parametres;
 use App\Models\Journal;
 use App\Models\User;
 
-/** Écran Admin → Paramètres : limitation des réservations (US-310, US-311). */
+/** Écran Admin → Règles de réservation : limitation des réservations (US-310, US-311). */
 beforeEach(function () {
     $this->travelTo('2026-12-01 10:00:00');
 });
@@ -22,7 +22,7 @@ it('montre les réglages et leur explication à un admin, et pas à un membre', 
         ->assertSee('Comment ça marche ?')
         ->assertSee('Entre les vacances de Noël et de février')
         ->assertSee('Pas de délai maximal');
-    $this->get('/admin')->assertSee('Paramètres');
+    $this->get('/admin')->assertSee('Règles de réservation');
 });
 
 it('US-604-P1 enregistre les réglages et trace chaque changement avec l\'avant et l\'après', function () {

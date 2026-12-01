@@ -15,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Fermetures de l'appartement (US-605), carte de l'écran Admin → Paramètres.
+ * Fermetures de l'appartement (US-605), carte de l'écran Admin → Règles de réservation.
  * Quand des réservations tombent dans les dates, une confirmation les liste d'abord.
  */
 final class FermeturesController

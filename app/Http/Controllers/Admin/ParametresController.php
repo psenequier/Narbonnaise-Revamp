@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Écran Admin → Paramètres : fermetures de l'appartement (US-605) et limitation des réservations (US-310, US-311), en saison
+ * Écran Admin → Règles de réservation : fermetures de l'appartement (US-605) et limitation des réservations (US-310, US-311), en saison
  * seulement (décisions de Pascal du 1er déc. 2026). Chaque changement est journalisé avec
  * l'ancienne et la nouvelle valeur (US-604-P1, par Parametres::modifier).
  */
