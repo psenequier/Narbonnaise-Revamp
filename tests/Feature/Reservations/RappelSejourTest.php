@@ -24,7 +24,7 @@ beforeEach(function () {
         ['date' => '2027-02-14', 'code' => 0, 'max' => 0.0, 'min' => -9.0, 'neige' => 0.0],
         ['date' => '2027-02-15', 'code' => 0, 'max' => 1.0, 'min' => -7.0, 'neige' => 0.0],
     ]]);
-    Cache::put('meteo.recoin.frais', 1, 86400);
+    Cache::forever('meteo.recoin.frais', 1);   // pas de relecture pendant le test (les dates bougent)
     $this->travelTo('2027-02-09 07:17:00');   // mardi 9 février, 8 h 17 à Paris
 });
 
