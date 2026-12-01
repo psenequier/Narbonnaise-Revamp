@@ -7,14 +7,21 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
 
-/** Journal en ajout seul (A09) : toute modification ou suppression lève une exception. */
+/**
+ * Journal en ajout seul (A09) : toute modification ou suppression par le modèle lève une
+ * exception. Seules exceptions, par requête directe : la purge des lignes de plus de 4 mois
+ * (stockage:menage, décision du 1er déc. 2026) et l'effacement d'un compte supprimé (US-110).
+ *
+ * @property int|null $user_id
+ * @property string|null $auteur_login adresse e-mail de l'auteur au moment de l'action
+ */
 class Journal extends Model
 {
     protected $table = 'journal';
 
     public $timestamps = false;
 
-    protected $fillable = ['user_id', 'action', 'objet_type', 'objet_id', 'details', 'ip'];
+    protected $fillable = ['user_id', 'auteur_login', 'action', 'objet_type', 'objet_id', 'details', 'ip'];
 
     protected function casts(): array
     {
@@ -33,8 +40,15 @@ class Journal extends Model
      */
     public static function ecrire(string $action, ?Model $objet = null, array $details = [], ?int $auteur = null): self
     {
+        $id = $auteur ?? auth()->id();
+        $login = $auteur === null
+            ? auth()->user()?->getAttribute('email')
+            : User::query()->whereKey($auteur)->value('email');
+
         return self::create([
-            'user_id' => $auteur ?? auth()->id(),
+            'user_id' => $id,
+            // Login de l'auteur (son adresse e-mail), recopié pour rester lisible s'il change.
+            'auteur_login' => is_string($login) ? $login : null,
             'action' => $action,
             'objet_type' => $objet ? class_basename($objet) : null,
             'objet_id' => $objet?->getKey(),

@@ -90,6 +90,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/parametres', [\App\Http\Controllers\Admin\ParametresController::class, 'index'])->name('parametres');
         Route::put('/parametres/limitation', [\App\Http\Controllers\Admin\ParametresController::class, 'limitation'])->name('parametres.limitation');
 
+        // Espace occupé sur l'hébergement (décision du 1er déc. 2026).
+        Route::get('/espace', [\App\Http\Controllers\Admin\EspaceController::class, 'index'])->name('espace');
+        Route::post('/espace/mesurer', [\App\Http\Controllers\Admin\EspaceController::class, 'mesurer'])->middleware('throttle:5,10')->name('espace.mesurer');
+
         // E-mails : redirection pendant les essais, e-mail de test, derniers envois.
         Route::get('/emails', [EmailsController::class, 'index'])->name('emails');
         Route::put('/emails/redirection', [EmailsController::class, 'redirection'])->name('emails.redirection');

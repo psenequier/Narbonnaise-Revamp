@@ -97,10 +97,10 @@ Règles :
 ```
 app/Domain/          règles métier, sans dépendance au framework si possible
   Calendrier/        créneaux jour et nuit, calcul des périodes de vacances
-  Equite/            règle des réservations multiples sur 12 mois glissants
+  Equite/            limitation des réservations en saison (séjours comptés par saison)
   Reservations/      ServiceReservation : la transaction en 5 étapes
   Sources/           filtre anti-SSRF des URL configurables
-app/Models/          modèles Eloquent ; Journal est en ajout seul
+app/Models/          modèles Eloquent ; Journal est en ajout seul (lignes de plus de 4 mois effacées chaque nuit)
 app/Http/            contrôleurs, en-têtes de sécurité, /sante, route de migration
 database/migrations/ schéma du RFC, dont la vue v_occupation des statistiques
 deploiement/         script de déploiement SFTP

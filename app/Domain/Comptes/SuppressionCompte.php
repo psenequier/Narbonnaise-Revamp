@@ -101,6 +101,10 @@ final class SuppressionCompte
      */
     private function effacerDuJournal(int $id, string $email, string $nom, string $prenom, array $complet): void
     {
+        // Son login, recopié comme auteur de ses actions, disparaît aussi.
+        DB::table('journal')->where(fn ($q) => $q->where('user_id', $id)->orWhere('auteur_login', $email))
+            ->whereNotNull('auteur_login')->update(['auteur_login' => null]);
+
         $lignes = DB::table('journal')->where(function ($q) use ($id, $email, $complet) {
             $q->where('user_id', $id)
                 ->orWhere(fn ($q) => $q->where('objet_type', 'User')->where('objet_id', $id))

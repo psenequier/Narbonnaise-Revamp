@@ -41,6 +41,25 @@ Les documents de référence (PRD, RFC, ADR 001 à 024, user stories, plan) sont
    saison (mi-décembre).
 6. Fin de saison : supprimer `www-grr` et les tables GRR (`grr:supprimer-tables --confirmer`).
 
+## Place sur l'hébergement (1er décembre 2026)
+
+Mesure du 1er décembre (lecture seule, SFTP) : environ 370 Mo de fichiers sur 1 Go, dont 132 Mo
+de vieilles versions dans `releases/` et 141 Mo pour GRR (`www-grr`) ; nos données font 2 Mo.
+Décisions de Pascal :
+- **journal des actions tournant sur 4 mois** pour toutes les actions (`stockage:menage`, chaque
+  nuit) ; il remplace la purge des adresses IP à 12 mois. Écart à l'ADR 015 et à l'US-604
+  (« ajout seul ») : aucune route ne modifie le journal, seule la purge efface ;
+- **login de l'auteur** (son adresse e-mail) recopié dans chaque entrée (`auteur_login`) et
+  affiché ; effacé avec le compte (US-110) ;
+- e-mails partis effacés après 3 mois, en échec après 6 mois ; cache périmé et jetons de
+  réinitialisation expirés effacés chaque nuit ;
+- écran **Admin → Espace occupé** (base et fichiers face au quota Starter : 250 Mo et 1 Go),
+  mesure chaque nuit (`stockage:mesurer`), alerte aux admins au-delà de 80 % ;
+- `deployer.sh` ne garde plus que `actuelle/` et `precedente/` : les restes de `releases/`
+  partent à la corbeille après un déploiement réussi ;
+- à la main : supprimer `partage/env-avant-bascule-20261130` et les exports des répétitions ;
+  GRR (`www-grr` et ses tables) en fin de saison (tâche du 26 avril 2027).
+
 ## Limitation des réservations (1er décembre 2026)
 
 Décisions de Pascal du 1er décembre 2026, écran Admin → Paramètres :

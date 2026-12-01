@@ -6,7 +6,8 @@
 #   releases/<sha>/   versions envoyées
 #   actuelle/         version servie (le domaine pointe sur actuelle/public)
 #   precedente/       version de retour arrière
-#   releases/corbeille-*  anciennes versions écartées, effacées à la fin (supprimer une version
+#   releases/corbeille-*  anciennes versions écartées (et restes d'envois interrompus ou en échec),
+#                     effacées à la fin (supprimer une version
 #                     fichier par fichier en SFTP prend plus de dix minutes : jamais au milieu)
 #   partage/.env, partage/storage/   jamais écrasés
 #
@@ -75,6 +76,15 @@ fi
 # déploiement suivant s'il n'a pas fini. Un échec ici ne fait jamais échouer le déploiement.
 nettoyer() {
   journal "Nettoyage des anciennes versions (8 minutes au plus)"
+  # Place sur l'hébergement (décision du 1er déc. 2026) : seules actuelle/ et precedente/ restent.
+  # Tout ce qui traîne encore dans releases/ (envoi interrompu, version en échec) part aussi à la
+  # corbeille : la version en ligne a déjà quitté releases/ à ce stade.
+  local reste
+  for reste in $(sftp_cmd "cls -1 $DOSSIER_DISTANT/releases/" 2> /dev/null \
+      | sed 's#/*$##; s#.*/##' | grep -Ev '^(corbeille-|$)' || true); do
+    [[ "$reste" = "$SHA" ]] && continue
+    sftp_cmd "mv $DOSSIER_DISTANT/releases/$reste $DOSSIER_DISTANT/releases/corbeille-reste-$reste" > /dev/null 2>&1 || true
+  done
   DELAI=480 sftp_cmd "glob -a rm -rf $DOSSIER_DISTANT/releases/corbeille-*" > /dev/null 2>&1 \
     || journal "Nettoyage inachevé : il reprendra au prochain déploiement"
 }
