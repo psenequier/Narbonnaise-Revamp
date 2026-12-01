@@ -77,6 +77,37 @@
     @endif
 </section>
 
+{{-- US-206 : abonnement d'agenda personnel, calendrier à part « La Narbonnaise » (décisions du 1er déc. 2026). --}}
+<section id="agenda" class="{{ $carte }}" aria-labelledby="agenda-titre" data-agenda>
+    <h2 id="agenda-titre" class="text-lg font-extrabold">Voir le calendrier dans mon agenda</h2>
+    <p class="text-sm text-gris">Les occupations de l'appartement (12 prochains mois) arrivent dans un calendrier à part, « La Narbonnaise », en lecture seule. Vos séjours y sont marqués « Mon séjour » avec le nombre de personnes ; ceux des autres « Occupé », sans nom ; les vacances attribuées et les fermetures aussi. Vous pouvez le masquer, changer sa couleur ou le supprimer sans toucher à vos autres agendas.</p>
+    <div class="flex flex-wrap gap-2">
+        <a href="{{ $agenda['google'] }}" target="_blank" rel="noopener" class="flex h-11 items-center rounded-lg bg-sapin px-4 font-bold text-white">Ajouter à Google Agenda</a>
+        <a href="{{ $agenda['webcal'] }}" class="flex h-11 items-center rounded-lg border border-bord-fort bg-white px-4 font-bold">Ajouter sur iPhone ou Mac</a>
+    </div>
+    <details class="rounded-lg border border-bord-doux bg-fond p-3 text-sm">
+        <summary class="cursor-pointer font-bold text-sapin">Mac et iPhone : comment faire</summary>
+        <ol class="mt-2 flex list-decimal flex-col gap-1 pl-5">
+            <li>Le bouton ouvre l'app Calendrier. Sinon : Calendrier → Fichier → Nouvel abonnement à un calendrier, puis collez le lien ci-dessous.</li>
+            <li>Choisissez l'emplacement <strong>iCloud</strong> pour l'avoir aussi sur l'iPhone et l'iPad.</li>
+            <li>Actualisation automatique : <strong>toutes les heures</strong>.</li>
+        </ol>
+        <p class="mt-2 text-gris">Google Agenda relit le lien tout seul, en général plusieurs fois par jour (on ne peut pas le forcer).</p>
+    </details>
+    <details class="rounded-lg border border-bord-doux bg-fond p-3 text-sm">
+        <summary class="cursor-pointer font-bold text-sapin">Autre agenda (Outlook…) : copier le lien</summary>
+        <div class="mt-2 flex flex-wrap items-center gap-2">
+            <input id="agenda-lien" readonly value="{{ $agenda['https'] }}" aria-label="Lien de l'agenda" class="h-11 min-w-0 flex-1 rounded-lg border border-bord-fort bg-white px-3 font-mono text-xs">
+            <button type="button" data-copier="agenda-lien" class="h-11 rounded-lg border border-bord-fort bg-white px-4 font-bold">Copier</button>
+        </div>
+        <p class="mt-2 text-gris">Ce lien est personnel : ne le partagez pas. S'il a circulé, régénérez-le : l'ancien cessera de fonctionner et il faudra rajouter le nouveau à votre agenda.</p>
+        <form method="POST" action="{{ route('profil.agenda.regenerer') }}" class="mt-2">
+            @csrf
+            <button class="h-11 rounded-lg border border-bord-fort bg-white px-4 font-bold text-erreur">Régénérer le lien</button>
+        </form>
+    </details>
+</section>
+
 <section class="{{ $carte }}" aria-labelledby="prefs">
     <h2 id="prefs" class="text-lg font-extrabold">E-mails d'information</h2>
     <p class="text-sm text-gris">Les alertes de sécurité et les e-mails sur vos propres créneaux sont toujours envoyés.</p>
@@ -84,6 +115,7 @@
         @csrf @method('PUT')
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="recoit_emails_autres" value="1" @checked($user->recoit_emails_autres)> Réservations des autres membres</label>
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="recoit_annonces_attribution" value="1" @checked($user->recoit_annonces_attribution)> Annonces d'attribution</label>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="recoit_rappel_sejour" value="1" @checked($user->recoit_rappel_sejour)> Rappel 3 jours avant chacun de mes séjours, avec la météo</label>
         <div><button type="submit" class="{{ $bouton }}">Enregistrer</button></div>
     </form>
 </section>

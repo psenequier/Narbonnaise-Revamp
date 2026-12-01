@@ -28,6 +28,7 @@ final class LectureJournal
         'profil.modifie' => 'Profil modifié',
         'email.modifie' => 'Nouvelle adresse e-mail confirmée',
         'preferences.modifiees' => 'Préférences modifiées',
+        'agenda.lien_regenere' => 'Lien d\'agenda régénéré',
         'google.lie' => 'Compte Google lié',
         'google.delie' => 'Compte Google délié',
         'reservation.creee' => 'Réservation faite',
