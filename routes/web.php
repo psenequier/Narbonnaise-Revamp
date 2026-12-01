@@ -35,6 +35,11 @@ Route::middleware(['guest', 'throttle:10,1'])->group(function () {
 Route::get('/auth/google/redirection', [GoogleController::class, 'redirection'])->middleware(['guest', 'throttle:10,1'])->name('google.redirection');
 Route::get('/auth/google/retour', [GoogleController::class, 'retour'])->middleware('throttle:10,1')->name('google.retour');
 
+// Abonnement d'agenda (US-206) : le jeton secret du lien tient lieu de connexion. Hors du groupe
+// « web » : un agenda relit le flux souvent, sans cookie ; on ne crée donc pas de session à chaque fois.
+Route::get('/agenda/{jeton}.ics', [\App\Http\Controllers\AgendaController::class, 'flux'])
+    ->withoutMiddleware(['web'])->middleware('throttle:60,1')->name('agenda.flux');
+
 // Tout le reste exige une connexion : le site est privé.
 Route::middleware(['auth', 'verified'])->group(function () {
     // Accueil : vue saison pendant la saison de la station, vue mois sinon (US-202-P6, P7).
@@ -51,6 +56,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/reservations/{reservation}', [ReservationController::class, 'annuler'])->name('reservations.annuler');
     Route::get('/profil', [ProfilController::class, 'afficher'])->name('profil');
     Route::put('/profil/preferences', [ProfilController::class, 'preferences'])->name('profil.preferences');
+    Route::post('/profil/agenda', [\App\Http\Controllers\AgendaController::class, 'regenerer'])->middleware('throttle:5,10')->name('profil.agenda.regenerer');
     Route::post('/profil/suppression', [ProfilController::class, 'demanderSuppression'])->middleware('throttle:3,60')->name('profil.suppression');
     Route::get('/profil/email/{user}/{empreinte}', ConfirmationEmailController::class)->middleware('signed')->name('profil.email.confirmer');
     Route::get('/profil/google/lier', [GoogleController::class, 'lier'])->name('profil.google.lier');

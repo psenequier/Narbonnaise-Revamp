@@ -28,6 +28,8 @@ Schedule::command('creneaux:verifier')->dailyAt($a(4));
 
 Schedule::command('vacances:verifier')->monthlyOn(1, $a(4))->timezone('Europe/Paris');
 Schedule::command('attributions:rappeler')->dailyAt($a(8))->timezone('Europe/Paris');
+// US-507 : rappel 3 jours avant le séjour, à 8 h 17 (décision du 1er déc. 2026).
+Schedule::command('sejours:rappeler')->dailyAt($a(8))->timezone('Europe/Paris');
 
 // Place sur l'hébergement (décision du 1er déc. 2026) : journal tournant sur 4 mois (ses adresses IP
 // partent avec lui), e-mails partis après 3 mois, en échec après 6 mois, cache périmé.

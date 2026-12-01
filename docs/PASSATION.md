@@ -37,7 +37,7 @@ Les documents de référence (PRD, RFC, ADR 001 à 024, user stories, plan) sont
 3. Parcours navigateur de l'US-906 (seul `tests/Browser/SanteTest.php` existe).
 4. Essayer une réservation par l'assistant IA : la lecture marche en production depuis la PR #74
    (`/.well-known` laissé passer par `public/.htaccess`).
-5. US-206 (abonnement iCal), US-507 (rappel avant séjour) ; bulletin d'avalanche à vérifier en
+5. US-206 (abonnement iCal) et US-507 (rappel avant séjour) codés le 1er décembre (voir plus bas) ; bulletin d'avalanche à vérifier en
    saison (mi-décembre).
 6. Fin de saison : supprimer `www-grr` et les tables GRR (`grr:supprimer-tables --confirmer`).
 
@@ -87,6 +87,20 @@ US-605, décisions de Pascal du 1er décembre 2026, carte de l'écran Admin → 
   vacances, le membre est prévenu à l'arbitrage seulement ; aucune annulation automatique ;
 - « Retirer » rouvre les dates et lève les conflits qui ne venaient que de cette fermeture ;
   création, retrait et levée de conflit sont au journal.
+
+## Agenda et rappel avant séjour (1er décembre 2026)
+
+Décisions de Pascal du 1er décembre 2026 :
+- **US-206** : Profil → « Voir le calendrier dans mon agenda » (Google Agenda, iPhone ou Mac,
+  lien à copier, régénération). Flux `/agenda/{jeton}.ics`, hors du groupe « web » (pas de
+  session), GET seulement, 404 pour un lien remplacé ou un compte désactivé. Calendrier à part
+  « La Narbonnaise » (couleur forêt pour Apple), du mois passé aux 12 prochains mois : mes
+  séjours avec le nombre de personnes, ceux des autres « Occupé » sans nom, vacances attribuées
+  (plages) et fermetures. Jeton chiffré en base (`users.agenda_jeton`) et son empreinte SHA-256.
+- **US-507** : `sejours:rappeler` à 8 h 17 (heure de Paris), 3 jours avant le premier créneau ;
+  préférence `recoit_rappel_sejour` cochée par défaut ; rien pour une réservation annulée ou
+  faite le jour même ; un seul rappel (`reservations.rappel_envoye_le`) ; météo Open-Meteo du
+  Recoin (7 jours) en cache.
 
 ## Critères d'acceptation
 

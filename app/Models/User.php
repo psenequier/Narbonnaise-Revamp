@@ -29,6 +29,9 @@ use Illuminate\Notifications\Notifiable;
  * @property \Illuminate\Support\Carbon|null $suppression_demandee_le
  * @property \Illuminate\Support\Carbon|null $supprime_le
  * @property int|null $lignee_id
+ * @property bool $recoit_rappel_sejour
+ * @property string|null $agenda_jeton jeton du lien d'agenda (US-206), chiffré en base
+ * @property string|null $agenda_empreinte empreinte SHA-256 du jeton, pour retrouver le membre
  */
 class User extends Authenticatable
 {
@@ -38,7 +41,7 @@ class User extends Authenticatable
     /** Champs modifiables par le membre lui-même. Le rôle n'en fait pas partie (A01). */
     protected $fillable = ['prenom', 'nom', 'email', 'password', 'recoit_emails_autres'];
 
-    protected $hidden = ['password', 'remember_token', 'invitation_empreinte'];
+    protected $hidden = ['password', 'remember_token', 'invitation_empreinte', 'agenda_jeton', 'agenda_empreinte'];
 
     protected function casts(): array
     {
@@ -48,6 +51,8 @@ class User extends Authenticatable
             'actif' => 'boolean',
             'recoit_emails_autres' => 'boolean',
             'recoit_annonces_attribution' => 'boolean',
+            'recoit_rappel_sejour' => 'boolean',
+            'agenda_jeton' => 'encrypted',
             'a_reinitialiser' => 'boolean',
             'invitation_expire_le' => 'datetime',
             'suppression_demandee_le' => 'datetime',
