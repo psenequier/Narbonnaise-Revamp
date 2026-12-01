@@ -31,14 +31,29 @@ Les documents de référence (PRD, RFC, ADR 001 à 024, user stories, plan) sont
 ### Reste à faire
 
 1. Constater deux passages de la tâche planifiée (T03, T10).
-2. Lot 2 sans écran : fermetures (US-605) et paramètres (US-606 à US-608 : équité, sources,
-   dates de saison) ; les valeurs par défaut du code s'appliquent en attendant.
+2. Lot 2 sans écran : fermetures (US-605) et paramètres (US-606 à US-608 : sources, dates de
+   saison) ; les valeurs par défaut du code s'appliquent en attendant. La limitation des
+   réservations a son écran depuis le 1er décembre (Admin → Paramètres, voir plus bas).
 3. Parcours navigateur de l'US-906 (seul `tests/Browser/SanteTest.php` existe).
 4. Essayer une réservation par l'assistant IA : la lecture marche en production depuis la PR #74
    (`/.well-known` laissé passer par `public/.htaccess`).
 5. US-206 (abonnement iCal), US-507 (rappel avant séjour) ; bulletin d'avalanche à vérifier en
    saison (mi-décembre).
 6. Fin de saison : supprimer `www-grr` et les tables GRR (`grr:supprimer-tables --confirmer`).
+
+## Limitation des réservations (1er décembre 2026)
+
+Décisions de Pascal du 1er décembre 2026, écran Admin → Paramètres :
+- les règles ne visent que les dates **de la saison** (ouverture → fermeture de la station,
+  paramètres `station.ouverture/fermeture.AAAA-AAAA`, sinon 1er décembre → 30 avril), hors
+  vacances attribuées ; hors saison, aucune limite ;
+- on compte les **séjours de la saison concernée** (réservations non annulées dont un créneau
+  tombe dans la saison, passées et à venir), et non plus les réservations des 12 derniers mois ;
+- « **après X séjours** » : X séjours libres, puis délai réduit Y (écart à la lettre
+  d'US-311-P1) ; règle propre **entre les vacances de Noël et de février** (`equite.seuil_entre_vacances`),
+  même délai Y ;
+- les admins y sont soumis pour eux-mêmes ; pas quand ils corrigent la réservation d'un membre ;
+- valeurs à 0 dans le code ; réglages conseillés à saisir par Pascal : 0 / 2 / 1 / 14.
 
 ## Critères d'acceptation
 

@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  * Réservation en cinq étapes, dans une seule transaction (RFC, règles métier) :
  * 1. verrouiller les créneaux demandés (SELECT … FOR UPDATE, ADR 006) ;
  * 2. refuser ceux d'une période de vacances, attribuée ou non, et ceux d'une fermeture ;
- * 3. vérifier la règle d'équité ;
+ * 3. vérifier la limitation des réservations (en saison seulement) ;
  * 4. refuser tout créneau déjà réservé, même par une réservation ouverte (décision du 5 nov. 2026) ;
  * 5. enregistrer, journaliser ; l'e-mail part après la réponse.
  *
@@ -93,7 +93,8 @@ final class ServiceReservation
             $creneaux = $this->verrouiller($demandes);
             /** @var User $membre */
             $membre = $verrouillee->user()->firstOrFail();
-            $this->verifier($membre, $creneaux, $mode, $maintenant, $verrouillee);
+            // Un admin qui corrige la réservation d'un membre n'est pas limité (US-310-P3).
+            $this->verifier($membre, $creneaux, $mode, $maintenant, $verrouillee, parAdmin: $motifAdmin !== null);
 
             $avant = $this->instantane($verrouillee);
             $verrouillee->fill([
@@ -160,6 +161,79 @@ final class ServiceReservation
         return array_values($uniques);
     }
 
+    /**
+     * Limitation des réservations : délai maximal et membres qui réservent souvent, comptés
+     * par saison (séjours non annulés du membre dont un créneau tombe dans la saison).
+     *
+     * @param  Collection<int, Creneau>  $creneaux
+     */
+    private function verifierLimitation(User $membre, Collection $creneaux, DateTimeImmutable $maintenant, ?Reservation $exclue, bool $parAdmin): void
+    {
+        $regle = $this->parametres->regleEquite();
+        // Une date passée est refusée à tous, admins compris, même hors saison (US-301-N3).
+        $verdict = $regle->verifier($maintenant, DateTimeImmutable::createFromInterface($creneaux->firstOrFail()->date), 0);
+        if (! $verdict->accepte) {
+            throw new ReservationRefusee((string) $verdict->motif);
+        }
+        if ($parAdmin) {
+            return;
+        }
+
+        // Premier créneau demandé qui tombe dans la saison de ski de son année.
+        $saison = null;
+        $premierEnSaison = null;
+        foreach ($creneaux as $c) {
+            $jour = DateTimeImmutable::createFromInterface($c->date);
+            $s = $this->parametres->saisonDe($jour);
+            if ($s->contient($jour)) {
+                [$saison, $premierEnSaison] = [$s, $jour];
+                break;
+            }
+        }
+
+        if ($saison === null || $premierEnSaison === null) {
+            return; // hors saison : pas de limite
+        }
+
+        $sejours = 0;
+        if ($regle->regleMultipleActive()) {
+            $sejours = Reservation::query()
+                ->actives()
+                ->where('user_id', $membre->id)
+                ->when($exclue, fn ($q, Reservation $e) => $q->whereKeyNot($e->id))
+                ->whereHas('creneaux', fn ($q) => $q->whereBetween('date', [
+                    $saison->debut->format('Y-m-d'), $saison->fin->format('Y-m-d'),
+                ]))
+                ->count();
+        }
+
+        // Le délai se compte jusqu'au premier créneau demandé qui tombe dans la saison.
+        $verdict = $regle->verifier($maintenant, $premierEnSaison, $sejours, $saison->libelle);
+        if (! $verdict->accepte) {
+            throw new ReservationRefusee((string) $verdict->motif);
+        }
+
+        // Entre les vacances de Noël et de février : seuil propre, compté sur cette période.
+        $entre = $regle->regleEntreVacancesActive() ? \App\Domain\Equite\Saison::entreVacances($saison->libelle) : null;
+        if ($entre === null) {
+            return;
+        }
+        $premierEntre = $creneaux->first(fn (Creneau $c) => $c->date->format('Y-m-d') >= $entre[0] && $c->date->format('Y-m-d') <= $entre[1]);
+        if ($premierEntre === null) {
+            return;
+        }
+        $sejoursEntre = Reservation::query()
+            ->actives()
+            ->where('user_id', $membre->id)
+            ->when($exclue, fn ($q, Reservation $e) => $q->whereKeyNot($e->id))
+            ->whereHas('creneaux', fn ($q) => $q->whereBetween('date', $entre))
+            ->count();
+        $verdict = $regle->verifierEntreVacances($maintenant, DateTimeImmutable::createFromInterface($premierEntre->date), $sejoursEntre);
+        if (! $verdict->accepte) {
+            throw new ReservationRefusee((string) $verdict->motif);
+        }
+    }
+
     /** Un admin peut corriger une réservation passée (US-305-N3 ne vise que les membres). */
     private function exigerModifiable(Reservation $reservation, DateTimeImmutable $maintenant, bool $parAdmin = false): void
     {
@@ -172,7 +246,7 @@ final class ServiceReservation
     }
 
     /** @param Collection<int, Creneau> $creneaux */
-    private function verifier(User $membre, Collection $creneaux, string $mode, DateTimeImmutable $maintenant, ?Reservation $exclue): void
+    private function verifier(User $membre, Collection $creneaux, string $mode, DateTimeImmutable $maintenant, ?Reservation $exclue, bool $parAdmin = false): void
     {
         // 2. Vacances et fermetures
         if ($creneaux->contains(fn (Creneau $c) => $c->periode_id !== null)) {
@@ -188,21 +262,9 @@ final class ServiceReservation
             throw new ReservationRefusee("L'appartement est fermé sur une partie de ces dates.");
         }
 
-        // 3. Équité (la réservation modifiée ne compte pas contre elle-même)
-        $sur12Mois = Reservation::query()
-            ->actives()
-            ->where('user_id', $membre->id)
-            ->where('created_at', '>=', $maintenant->modify('-12 months'))
-            ->when($exclue, fn ($q, Reservation $e) => $q->whereKeyNot($e->id))
-            ->count();
-        $verdict = $this->parametres->regleEquite()->verifier(
-            $maintenant,
-            DateTimeImmutable::createFromInterface($premier->date),
-            $sur12Mois,
-        );
-        if (! $verdict->accepte) {
-            throw new ReservationRefusee((string) $verdict->motif);
-        }
+        // 3. Limitation des réservations (US-310, US-311), pour les dates de la saison seulement.
+        //    Un admin y est soumis pour lui-même : pas de passe-droit (décision du 1er déc. 2026).
+        $this->verifierLimitation($membre, $creneaux, $maintenant, $exclue, $parAdmin);
 
         // 4. Conflits
         $existantes = DB::table('reservation_creneau as rc')

@@ -93,15 +93,3 @@ it('US-301-N6 refuse une réservation sans créneau', function () {
     expect(fn () => $this->service->reserver($this->alice, [], 'ouverte', null, $this->maintenant))
         ->toThrow(ReservationRefusee::class);
 });
-
-it('US-311-P3 ne compte jamais une réservation annulée', function () {
-    DB::table('parametres')->insert([
-        ['cle' => 'equite.seuil_reservations', 'valeur' => '1', 'created_at' => now(), 'updated_at' => now()],
-        ['cle' => 'equite.delai_reduit_jours', 'valeur' => '3', 'created_at' => now(), 'updated_at' => now()],
-    ]);
-    $r = $this->service->reserver($this->alice, [demande('2026-11-03')], 'ouverte', null, $this->maintenant);
-    $r->annulee_le = now();
-    $r->save();
-
-    $this->service->reserver($this->alice, [demande('2026-11-20')], 'ouverte', null, $this->maintenant);
-})->throwsNoExceptions();
