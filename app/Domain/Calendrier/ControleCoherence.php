@@ -46,8 +46,9 @@ final class ControleCoherence
             $anomalies[] = "{$c->date} {$c->type} : le membre n° {$c->user_id} y a plusieurs réservations.";
         }
 
-        // 4. Une réservation pendant une fermeture.
+        // 4. Une réservation pendant une fermeture, sauf celles déjà en conflit ou maintenues par un admin (US-605).
         foreach ($actives()->join('fermetures as f', fn ($j) => $j->on('c.date', '>=', 'f.debut')->on('c.date', '<=', 'f.fin'))
+            ->whereNull('r.en_conflit_le')->whereNull('r.conflit_maintenu_le')
             ->get(['c.date', 'c.type', 'r.id']) as $c) {
             $anomalies[] = "{$c->date} {$c->type} : la réservation n° {$c->id} tombe pendant une fermeture.";
         }

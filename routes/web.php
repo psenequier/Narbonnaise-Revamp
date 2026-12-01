@@ -95,6 +95,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Paramètres : limitation des réservations (US-310, US-311).
         Route::get('/parametres', [\App\Http\Controllers\Admin\ParametresController::class, 'index'])->name('parametres');
         Route::put('/parametres/limitation', [\App\Http\Controllers\Admin\ParametresController::class, 'limitation'])->name('parametres.limitation');
+        // Fermetures de l'appartement (US-605).
+        Route::post('/fermetures', [\App\Http\Controllers\Admin\FermeturesController::class, 'creer'])->name('fermetures.creer');
+        Route::delete('/fermetures/{fermeture}', [\App\Http\Controllers\Admin\FermeturesController::class, 'retirer'])->whereNumber('fermeture')->name('fermetures.retirer');
 
         // Espace occupé sur l'hébergement (décision du 1er déc. 2026).
         Route::get('/espace', [\App\Http\Controllers\Admin\EspaceController::class, 'index'])->name('espace');

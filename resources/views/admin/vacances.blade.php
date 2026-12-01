@@ -111,7 +111,7 @@
 
 @if ($conflits->isNotEmpty())
 <section class="flex flex-col gap-3 rounded-2xl border border-alerte bg-alerte-fond p-5" aria-labelledby="conflits">
-    <h2 id="conflits" class="text-lg font-extrabold">Réservations en conflit avec les vacances</h2>
+    <h2 id="conflits" class="text-lg font-extrabold">Réservations en conflit (vacances ou fermeture)</h2>
     @foreach ($conflits as $r)
         <form method="POST" action="{{ route('admin.conflits.arbitrer', $r) }}" class="flex flex-wrap items-end gap-2 rounded-lg bg-white p-3" data-conflit="{{ $r->id }}">
             @csrf

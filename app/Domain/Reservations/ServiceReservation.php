@@ -254,12 +254,14 @@ final class ServiceReservation
         }
         $premier = $creneaux->firstOrFail();
         $dernier = $creneaux->reverse()->firstOrFail();
-        $fermee = DB::table('fermetures')
+        $fermee = \App\Models\Fermeture::query()
             ->where('debut', '<=', $dernier->date->format('Y-m-d'))
             ->where('fin', '>=', $premier->date->format('Y-m-d'))
-            ->exists();
-        if ($fermee) {
-            throw new ReservationRefusee("L'appartement est fermé sur une partie de ces dates.");
+            ->orderBy('debut')
+            ->first();
+        if ($fermee !== null) {
+            // US-605-N1 : le motif et les dates de la fermeture sont donnés au membre.
+            throw new ReservationRefusee("L'appartement est fermé sur une partie de ces dates ({$fermee->periode()} : {$fermee->motif}).");
         }
 
         // 3. Limitation des réservations (US-310, US-311), pour les dates de la saison seulement.

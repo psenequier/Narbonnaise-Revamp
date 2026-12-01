@@ -116,7 +116,11 @@ final readonly class AffichageCreneau
             default => 'non',
         };
 
-        $this->infobulle = [
+        $this->infobulle = $situation->etat === EtatCreneau::Ferme ? [
+            'Fermé : '.$situation->motifFermeture,
+            ucfirst((string) $situation->periodeFermeture),
+            'Personne ne peut réserver ces jours-là.',
+        ] : [
             $jourCourt.' · '.$moment,
             // Le total n'apparaît qu'avec plusieurs personnes inscrites : sinon il répéterait la ligne du réservant.
             $this->etatDetaille().($plusieurs && $personnes !== null ? ' · '.$personnes.' pers. au total' : ''),
@@ -134,6 +138,10 @@ final readonly class AffichageCreneau
             return $this->qui;
         }
 
+        if ($this->situation->etat === EtatCreneau::Ferme && $this->situation->motifFermeture !== null) {
+            return 'Fermé · '.$this->situation->motifFermeture;
+        }
+
         return match ($this->situation->etat) {
             EtatCreneau::Libre => '',
             EtatCreneau::Attente => 'En attente',
@@ -149,7 +157,7 @@ final readonly class AffichageCreneau
         }
         $ids = array_map(fn (Reservation $r) => $r->id, $this->situation->reservations);
 
-        return $this->situation->etat->value.'|'.$this->situation->lignee.'|'.implode(',', $ids);
+        return $this->situation->etat->value.'|'.$this->situation->lignee.'|'.$this->situation->periodeFermeture.'|'.implode(',', $ids);
     }
 
     /** Créneaux de ma réservation (« 2026-11-14-N », …), pour la pop-up d'édition. */
@@ -212,7 +220,7 @@ final readonly class AffichageCreneau
             EtatCreneau::Exclusive => 'Réservation exclusive',
             EtatCreneau::Attribue => 'Vacances attribuées · lignée '.$this->situation->lignee,
             EtatCreneau::Attente => 'En attente d\'attribution',
-            EtatCreneau::Ferme => 'Appartement fermé',
+            EtatCreneau::Ferme => 'Fermé : '.$this->situation->motifFermeture,
             EtatCreneau::PasOuvert => 'Pas encore ouvert à la réservation',
         };
     }
@@ -252,6 +260,8 @@ final readonly class AffichageCreneau
                 }
             } elseif ($etat === EtatCreneau::Attente && $longueur >= 2) {
                 $l1 = 'En attente';
+            } elseif ($etat === EtatCreneau::Ferme && $longueur >= 2) {
+                $l1 = $a->libelle();
             }
             $barres[] = ['debut' => $i + 1, 'longueur' => $longueur, 'etat' => $etat->value, 'lignee' => $etat === EtatCreneau::Attribue ? $a->situation->lignee : null, 'l1' => $l1, 'l2' => $l2];
             $i = $j + 1;

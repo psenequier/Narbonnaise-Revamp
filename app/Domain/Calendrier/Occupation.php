@@ -40,12 +40,12 @@ final class Occupation
                 $parCreneau[(int) $r->getAttribute('creneau_lie')][] = $r;
             });
 
-        $fermetures = DB::table('fermetures')->where('debut', '<=', $au)->where('fin', '>=', $du)->get(['debut', 'fin']);
+        $fermetures = DB::table('fermetures')->where('debut', '<=', $au)->where('fin', '>=', $du)->get(['debut', 'fin', 'motif']);
 
         $situations = [];
         for ($jour = $debut->setTime(0, 0); $jour <= $fin; $jour = $jour->modify('+1 day')) {
             $date = $jour->format('Y-m-d');
-            $ferme = $fermetures->contains(fn ($f) => $f->debut <= $date && $f->fin >= $date);
+            $ferme = $fermetures->first(fn ($f) => $f->debut <= $date && $f->fin >= $date);
 
             foreach (TypeCreneau::cases() as $type) {
                 $creneau = new Creneau($jour, $type);
@@ -63,7 +63,7 @@ final class Occupation
     }
 
     /** @param list<Reservation> $reservations */
-    private function situation(Creneau $creneau, ?CreneauStocke $stocke, bool $ferme, array $reservations): SituationCreneau
+    private function situation(Creneau $creneau, ?CreneauStocke $stocke, ?\stdClass $ferme, array $reservations): SituationCreneau
     {
         if ($stocke === null) {
             return new SituationCreneau($creneau, EtatCreneau::PasOuvert);
@@ -76,8 +76,12 @@ final class Occupation
         if ($stocke->periode_id !== null) {
             return new SituationCreneau($creneau, EtatCreneau::Attente);
         }
-        if ($ferme) {
-            return new SituationCreneau($creneau, EtatCreneau::Ferme);
+        if ($ferme !== null) {
+            $debut = substr((string) $ferme->debut, 0, 10);
+            $fin = substr((string) $ferme->fin, 0, 10);
+
+            return new SituationCreneau($creneau, EtatCreneau::Ferme, motifFermeture: (string) $ferme->motif,
+                periodeFermeture: \App\Models\Fermeture::periodeEntre($debut, $fin), sousFermeture: $reservations);
         }
         if ($reservations === []) {
             return new SituationCreneau($creneau, EtatCreneau::Libre);

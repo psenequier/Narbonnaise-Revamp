@@ -29,17 +29,20 @@ final class Conflits
     /**
      * Marque les réservations actives sur ces créneaux et alerte les admins (vacances, US-407 ; fermeture, US-605-P2).
      *
+     * Une fermeture rattrape aussi une réservation déjà maintenue malgré les vacances ($memeMaintenues).
+     *
      * @param  list<int>  $creneaux
      * @return int nombre de réservations nouvellement en conflit
      */
-    public function detecter(array $creneaux, string $gabarit = 'admin.conflits_vacances', string $intro = 'De nouvelles dates de vacances englobent des réservations existantes. Aucune n\'a été annulée : arbitrez chacune depuis l\'écran Vacances.'): int
+    public function detecter(array $creneaux, string $gabarit = 'admin.conflits_vacances', string $intro = 'De nouvelles dates de vacances englobent des réservations existantes. Aucune n\'a été annulée : arbitrez chacune depuis l\'écran Vacances.', ?string $lien = null, bool $memeMaintenues = false): int
     {
         if ($creneaux === []) {
             return 0;
         }
         $reservations = Reservation::query()
             ->actives()
-            ->whereNull('en_conflit_le')->whereNull('conflit_maintenu_le')
+            ->whereNull('en_conflit_le')
+            ->when(! $memeMaintenues, fn ($q) => $q->whereNull('conflit_maintenu_le'))
             ->whereIn('id', DB::table('reservation_creneau')->whereIn('creneau_id', $creneaux)->select('reservation_id'))
             ->with('user:id,prenom,nom', 'creneaux')
             ->get();
@@ -49,13 +52,14 @@ final class Conflits
 
         Reservation::query()->whereKey($reservations->modelKeys())->update(['en_conflit_le' => now()]);
         foreach ($reservations as $r) {
-            Journal::ecrire('reservation.en_conflit', $r);
+            Journal::ecrire('reservation.en_conflit', $r, ['cause' => $gabarit === 'admin.conflits_fermeture' ? 'fermeture' : 'vacances']);
         }
         $this->annonces->alerterAdmins(
             $gabarit,
             $intro,
             array_values($reservations->map(fn (Reservation $r) => 'Réservation n° '.$r->id.' de '.$r->user?->prenom.' '.$r->user?->nom
                 .', du '.$r->creneaux->first()?->date->format('d/m/Y').' au '.$r->creneaux->last()?->date->format('d/m/Y'))->all()),
+            $lien,
         );
 
         return $reservations->count();
@@ -86,7 +90,7 @@ final class Conflits
         Journal::ecrire('reservation.conflit_maintenu', $reservation, ['motif_admin' => $motif]);
         $reservation->load('creneaux', 'user');
         $this->boite->deposer('reservation.action_admin', [(string) $reservation->user?->email], [], [
-            'action' => 'maintenu, malgré les nouvelles dates de vacances,',
+            'action' => self::pendantFermeture($reservation) ? 'maintenu, malgré la fermeture de l\'appartement,' : 'maintenu, malgré les nouvelles dates de vacances,',
             'admin' => $admin->prenom.' '.$admin->nom,
             'motif' => $motif,
             'periode' => 'Du '.AvisReservation::libelle($reservation->creneaux->firstOrFail()).' au '.AvisReservation::libelle($reservation->creneaux->last() ?? $reservation->creneaux->firstOrFail()),
@@ -97,5 +101,15 @@ final class Conflits
             'lien' => route('jour', $reservation->creneaux->firstOrFail()->date->format('Y-m-d')),
         ]);
         $this->boite->envoyer();
+    }
+
+    /** La réservation tombe-t-elle pendant une fermeture (US-605) ? Sinon, le conflit vient des vacances. */
+    private static function pendantFermeture(Reservation $reservation): bool
+    {
+        return DB::table('reservation_creneau as rc')
+            ->join('creneaux as c', 'c.id', '=', 'rc.creneau_id')
+            ->join('fermetures as f', fn ($j) => $j->on('c.date', '>=', 'f.debut')->on('c.date', '<=', 'f.fin'))
+            ->where('rc.reservation_id', $reservation->id)
+            ->exists();
     }
 }

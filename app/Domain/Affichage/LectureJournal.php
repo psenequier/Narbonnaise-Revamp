@@ -34,8 +34,11 @@ final class LectureJournal
         'reservation.creee' => 'Réservation faite',
         'reservation.modifiee' => 'Réservation modifiée',
         'reservation.annulee' => 'Réservation annulée',
-        'reservation.en_conflit' => 'Réservation en conflit avec les vacances',
+        'reservation.en_conflit' => 'Réservation mise en conflit (vacances ou fermeture)',
         'reservation.conflit_maintenu' => 'Réservation maintenue malgré le conflit',
+        'reservation.conflit_leve' => 'Conflit levé',
+        'fermeture.creee' => 'Fermeture de l\'appartement',
+        'fermeture.retiree' => 'Fermeture retirée',
         'plage.attribuee' => 'Vacances attribuées à une lignée',
         'plage.modifiee' => 'Attribution de vacances modifiée',
         'plage.retiree' => 'Attribution de vacances retirée',
@@ -109,6 +112,7 @@ final class LectureJournal
         'nombre' => 'Nombre',
         'fichier' => 'Fichier',
         'apres' => 'Dates',
+        'cause' => 'Cause',
         'avant' => 'Dates',
     ];
 
@@ -201,6 +205,7 @@ final class LectureJournal
             'AnneeScolaire' => isset($this->annees[$id]) ? 'saison '.$this->annees[$id] : "saison n° {$id}",
             'ClientAssistant' => $this->clients[$id] ?? "application n° {$id}",
             'AccesAssistant' => "accès n° {$id}",
+            'Fermeture' => "fermeture n° {$id}",
             default => null,
         };
     }

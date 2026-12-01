@@ -7,10 +7,17 @@ namespace App\Domain\Calendrier;
 use App\Models\Plage;
 use App\Models\Reservation;
 
-/** Ce que l'on sait d'un créneau pour l'afficher : état, lignée, réservations actives. */
+/**
+ * Ce que l'on sait d'un créneau pour l'afficher : état, lignée, réservations actives.
+ * Un créneau fermé (US-605) porte le motif et les dates de la fermeture, et les réservations
+ * qu'elle recouvre ($sousFermeture : en conflit ou maintenues), qui ne s'affichent pas comme occupantes.
+ */
 final readonly class SituationCreneau
 {
-    /** @param list<Reservation> $reservations */
+    /**
+     * @param  list<Reservation>  $reservations
+     * @param  list<Reservation>  $sousFermeture
+     */
     public function __construct(
         public Creneau $creneau,
         public EtatCreneau $etat,
@@ -18,6 +25,9 @@ final readonly class SituationCreneau
         public ?string $couleurLignee = null,
         public array $reservations = [],
         public ?Plage $plage = null,
+        public ?string $motifFermeture = null,
+        public ?string $periodeFermeture = null,
+        public array $sousFermeture = [],
     ) {}
 
     public function cle(): string

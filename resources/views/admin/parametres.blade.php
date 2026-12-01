@@ -3,6 +3,87 @@
 @php($champ = 'h-11 w-24 rounded-lg border border-bord-fort bg-white px-3 text-right font-normal tabular-nums')
 @php($fmt = fn (DateTimeImmutable $d) => \App\Domain\Equite\RegleEquite::dateLongue($d))
 @section('contenu')
+@php($saisie = 'h-11 rounded-lg border border-bord-fort bg-white px-3 font-normal')
+@php($dansFermeture = fn (\App\Models\Fermeture $f) => $conflitsFermeture->filter(fn ($r) => $r->creneaux->contains(fn ($c) => $c->date->format('Y-m-d') >= $f->debut->format('Y-m-d') && $c->date->format('Y-m-d') <= $f->fin->format('Y-m-d')))->count())
+{{-- Fermetures de l'appartement (US-605), décisions de Pascal du 1er déc. 2026 : jours entiers, pas de date
+     passée, pas pendant les vacances attribuées, pas de modification (retirer puis recréer). --}}
+<section class="flex flex-col gap-4 rounded-2xl border border-bord bg-white p-5" aria-labelledby="fermetures" data-fermetures>
+    <div class="flex flex-col gap-1">
+        <h2 id="fermetures" class="text-lg font-extrabold">Fermetures de l'appartement</h2>
+        <p class="text-sm text-gris">Travaux, location, assemblée de la SCI… Personne ne peut réserver ces jours-là, journées et nuits comprises. Le motif est visible par tous les membres dans le calendrier. Aucune réservation n'est annulée automatiquement : celles déjà prises passent « En conflit » et vous décidez.</p>
+    </div>
+    @error('fermeture')<p role="alert" class="rounded-lg border border-erreur bg-erreur-fond p-3 text-sm text-erreur">{{ $message }}</p>@enderror
+    <form method="POST" action="{{ route('admin.fermetures.creer') }}" class="flex flex-wrap items-end gap-3 rounded-lg bg-fond p-3 text-sm">
+        @csrf
+        <label class="flex flex-col gap-1 font-bold">Du<input type="date" name="debut" required min="{{ $aujourdhui->format('Y-m-d') }}" value="{{ old('debut') }}" class="{{ $saisie }}"></label>
+        <label class="flex flex-col gap-1 font-bold">Au (inclus)<input type="date" name="fin" required min="{{ $aujourdhui->format('Y-m-d') }}" value="{{ old('fin') }}" class="{{ $saisie }}"></label>
+        <label class="flex min-w-56 flex-1 flex-col gap-1 font-bold">Motif (visible par les membres)<input name="motif" required minlength="3" maxlength="200" value="{{ old('motif') }}" class="{{ $saisie }} w-full"></label>
+        <button class="h-11 rounded-lg bg-sapin px-4 font-bold text-white">Fermer ces dates</button>
+        @foreach (['debut', 'fin', 'motif'] as $champ)@error($champ)<p class="w-full text-erreur">{{ $message }}</p>@enderror @endforeach
+    </form>
+
+    @if (session('fermeture_a_confirmer'))
+        @php($aConfirmer = session('fermeture_a_confirmer'))
+        {{-- Confirmation sans JavaScript : le formulaire est renvoyé avec « confirmer ». --}}
+        <div role="alertdialog" aria-labelledby="fermeture-confirmer" class="flex flex-col gap-3 rounded-lg border border-alerte bg-alerte-fond p-4 text-sm" data-fermeture-a-confirmer>
+            <h3 id="fermeture-confirmer" class="text-base font-extrabold">{{ $aConfirmer['titre'] }}</h3>
+            <p><strong>{{ count($aConfirmer['reservations']) }} réservation{{ count($aConfirmer['reservations']) > 1 ? 's tombent' : ' tombe' }} pendant cette fermeture :</strong></p>
+            <ul class="list-disc pl-5">@foreach ($aConfirmer['reservations'] as $ligne)<li>{{ $ligne }}</li>@endforeach</ul>
+            <p>Elles ne seront pas annulées : elles passeront « En conflit » et vous déciderez ensuite (maintenir ou annuler, avec un motif envoyé au membre).</p>
+            <form method="POST" action="{{ route('admin.fermetures.creer') }}" class="flex flex-wrap justify-end gap-2">
+                @csrf
+                <input type="hidden" name="debut" value="{{ old('debut') }}"><input type="hidden" name="fin" value="{{ old('fin') }}"><input type="hidden" name="motif" value="{{ old('motif') }}"><input type="hidden" name="confirmer" value="1">
+                <a href="{{ route('admin.parametres') }}" class="flex h-11 items-center rounded-lg border border-bord-fort bg-white px-4 font-bold">Retour</a>
+                <button class="h-11 rounded-lg bg-sapin px-4 font-bold text-white">Fermer quand même</button>
+            </form>
+        </div>
+    @endif
+
+    <div class="flex flex-col text-sm">
+        <h3 class="pb-2 font-bold">À venir</h3>
+        @forelse ($fermeturesAVenir as $f)
+            @php($n = $dansFermeture($f))
+            <div class="flex flex-wrap items-center gap-3 border-t border-bord-doux py-3" data-fermeture="{{ $f->id }}">
+                <span class="flex min-w-0 flex-1 flex-col"><strong>{{ ucfirst($f->periode()) }}</strong><span>{{ $f->motif }}</span><span class="text-gris">Saisie par {{ $f->auteur?->prenom }} {{ $f->auteur?->nom }}{{ $f->created_at !== null ? ' le '.$f->created_at->format('d/m/Y') : '' }}</span></span>
+                @if ($n > 0)
+                    <a href="#conflits-fermeture" class="rounded-full bg-alerte-fond px-3 py-1 font-bold text-alerte">⚠ {{ $n }} réservation{{ $n > 1 ? 's' : '' }} en conflit</a>
+                @else
+                    <span class="rounded-full bg-sapin-clair px-3 py-1 font-bold text-sapin">Aucun conflit</span>
+                @endif
+                <form method="POST" action="{{ route('admin.fermetures.retirer', $f) }}">
+                    @csrf @method('DELETE')
+                    <button class="h-11 rounded-lg border border-bord-fort bg-white px-3 font-bold text-erreur">Retirer</button>
+                </form>
+            </div>
+        @empty
+            <p class="border-t border-bord-doux py-3 text-gris">Aucune fermeture prévue.</p>
+        @endforelse
+        @if ($fermeturesPassees->isNotEmpty())
+            <details class="border-t border-bord-doux py-3">
+                <summary class="cursor-pointer font-bold text-sapin">Fermetures passées ({{ $fermeturesPassees->count() }})</summary>
+                <ul class="flex flex-col gap-1 pt-2 text-gris">@foreach ($fermeturesPassees as $f)<li>{{ ucfirst($f->periode()) }} : {{ $f->motif }}</li>@endforeach</ul>
+            </details>
+        @endif
+    </div>
+</section>
+
+@if ($conflitsFermeture->isNotEmpty())
+<section id="conflits-fermeture" class="flex flex-col gap-3 rounded-2xl border border-alerte bg-alerte-fond p-5" aria-labelledby="conflits-fermeture-titre">
+    <h2 id="conflits-fermeture-titre" class="text-lg font-extrabold">Réservations en conflit avec une fermeture</h2>
+    @error('conflit')<p role="alert" class="text-sm text-erreur">{{ $message }}</p>@enderror
+    @foreach ($conflitsFermeture as $r)
+        <form method="POST" action="{{ route('admin.conflits.arbitrer', $r) }}" class="flex flex-wrap items-end gap-2 rounded-lg bg-white p-3" data-conflit="{{ $r->id }}">
+            @csrf
+            <span class="w-full text-sm"><strong>{{ $r->user?->prenom }} {{ $r->user?->nom }}</strong>,
+                du {{ $r->creneaux->first()?->date->format('d/m/Y') }} au {{ $r->creneaux->last()?->date->format('d/m/Y') }}</span>
+            <label class="flex flex-col text-xs font-bold">Motif (envoyé au membre)<input name="motif" required minlength="3" maxlength="500" class="{{ $saisie }}"></label>
+            <button name="decision" value="maintenir" class="h-11 rounded-lg border border-bord-fort bg-white px-3 font-bold">Maintenir</button>
+            <button name="decision" value="annuler" class="h-11 rounded-lg bg-erreur px-3 font-bold text-white">Annuler la réservation</button>
+        </form>
+    @endforeach
+</section>
+@endif
+
 {{-- Limitation des réservations (US-310, US-311), en saison seulement : décisions de Pascal du 1er déc. 2026. --}}
 <section class="flex flex-col gap-4 rounded-2xl border border-bord bg-white p-5" aria-labelledby="limitation" data-limitation>
     <div class="flex flex-col gap-1">

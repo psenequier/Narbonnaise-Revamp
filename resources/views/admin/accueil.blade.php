@@ -7,7 +7,7 @@
         ['admin.vacances', 'Vacances et attributions', 'Périodes, plages par lignée, conflits'],
         ['admin.lignees', 'Lignées', 'Nom des lignées'],
         ['admin.utilisateurs', 'Utilisateurs', 'Invitations, désactivation, rôles, réinitialisation'],
-        ['admin.parametres', 'Paramètres', 'Limitation des réservations en saison'],
+        ['admin.parametres', 'Paramètres', 'Fermetures de l\'appartement, limitation des réservations en saison'],
         ['admin.journal', 'Journal des actions', 'Qui a fait quoi, quand'],
         ['admin.espace', 'Espace occupé', 'Place prise par la base et les fichiers sur l\'hébergement'],
         ['admin.emails', 'E-mails', 'Redirection pendant les essais, e-mail de test, derniers envois'],
