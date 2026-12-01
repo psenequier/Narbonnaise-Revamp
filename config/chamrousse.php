@@ -41,4 +41,13 @@ return [
     // vu le 30 nov. 2026 ; OVH la choisit, on ne peut pas la régler). Toutes les tâches de
     // routes/console.php sont calées sur cette minute. À changer si la tâche OVH est recréée.
     'planificateur_minute' => (int) env('PLANIFICATEUR_MINUTE', 17),
+
+    // Place sur l'hébergement (décision du 1er déc. 2026) : offre OVH Starter, 1 Go de fichiers et
+    // une base de 250 Mo (ADR 001). Une alerte part aux admins au-delà du seuil (en %).
+    'quota_fichiers_mo' => (int) env('QUOTA_FICHIERS_MO', 1024),
+    'quota_base_mo' => (int) env('QUOTA_BASE_MO', 250),
+    'seuil_alerte_espace' => (int) env('SEUIL_ALERTE_ESPACE', 80),
+    // Dossier mesuré ; vide : la racine de l'hébergement quand le site tourne dans
+    // <racine>/narbonnaise-v2/actuelle, sinon le dossier du site.
+    'racine_hebergement' => env('RACINE_HEBERGEMENT', ''),
 ];

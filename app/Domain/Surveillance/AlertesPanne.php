@@ -92,6 +92,16 @@ final class AlertesPanne
         ]);
     }
 
+    /**
+     * Place sur l'hébergement au-delà du seuil (décision du 1er déc. 2026) ; une alerte par jour au plus.
+     *
+     * @param  list<string>  $lignes
+     */
+    public function espace(string $quoi, array $lignes): void
+    {
+        $this->alerter('alerte.espace.'.hash('sha256', $quoi), 86400, "Place sur l'hébergement : {$quoi}.", $lignes);
+    }
+
     /** @param list<string> $lignes */
     private function alerter(string $cle, int $secondes, string $intro, array $lignes): void
     {

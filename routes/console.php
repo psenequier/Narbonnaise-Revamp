@@ -29,5 +29,7 @@ Schedule::command('creneaux:verifier')->dailyAt($a(4));
 Schedule::command('vacances:verifier')->monthlyOn(1, $a(4))->timezone('Europe/Paris');
 Schedule::command('attributions:rappeler')->dailyAt($a(8))->timezone('Europe/Paris');
 
-// RGPD (RFC) : les adresses IP du journal sont effacées après 12 mois.
-Schedule::command('journal:purger-ip')->dailyAt($a(4));
+// Place sur l'hébergement (décision du 1er déc. 2026) : journal tournant sur 4 mois (ses adresses IP
+// partent avec lui), e-mails partis après 3 mois, en échec après 6 mois, cache périmé.
+Schedule::command('stockage:menage')->dailyAt($a(4));
+Schedule::command('stockage:mesurer')->dailyAt($a(5));

@@ -9,6 +9,7 @@
         ['admin.utilisateurs', 'Utilisateurs', 'Invitations, désactivation, rôles, réinitialisation'],
         ['admin.parametres', 'Paramètres', 'Limitation des réservations en saison'],
         ['admin.journal', 'Journal des actions', 'Qui a fait quoi, quand'],
+        ['admin.espace', 'Espace occupé', 'Place prise par la base et les fichiers sur l\'hébergement'],
         ['admin.emails', 'E-mails', 'Redirection pendant les essais, e-mail de test, derniers envois'],
         ['admin.reprise', 'Reprise de GRR', 'Rapport de contrôle, attributions à valider'],
     ];

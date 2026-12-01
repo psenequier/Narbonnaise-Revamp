@@ -252,3 +252,14 @@ it('ne pose pas la maintenance avant l\'envoi pour un déploiement ordinaire', f
     expect($r['code'])->toBe(0)
         ->and($avantEnvoi)->not->toContain('framework/down');
 });
+
+it('ne garde que actuelle/ et precedente/ : les restes de releases/ partent à la corbeille après un déploiement réussi', function () {
+    $releases = 'narbonnaise-v2/releases/corbeille-x/\nnarbonnaise-v2/releases/a6446384669c-echec/\nnarbonnaise-v2/releases/df341881b374/\n';
+    $r = deployer($this, 'oui', 'non', '{"migre":true}', 0, '', 'precedente', $releases);
+
+    expect($r['code'])->toBe(0)
+        ->and($r['journal'])->toContain('mv narbonnaise-v2/releases/a6446384669c-echec narbonnaise-v2/releases/corbeille-reste-a6446384669c-echec')
+        ->and($r['journal'])->toContain('mv narbonnaise-v2/releases/df341881b374 narbonnaise-v2/releases/corbeille-reste-df341881b374')
+        ->and($r['journal'])->not->toContain('corbeille-reste-corbeille')
+        ->and(substr($r['journal'], -200))->toContain('glob -a rm -rf narbonnaise-v2/releases/corbeille-*');
+});

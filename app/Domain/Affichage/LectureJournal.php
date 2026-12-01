@@ -46,6 +46,7 @@ final class LectureJournal
         'vacances.consultation' => 'Calendrier scolaire consulté',
         'parametre.modifie' => 'Paramètre modifié',
         'email.test' => 'E-mail de test envoyé',
+        'stockage.mesure' => 'Espace occupé mesuré',
         'lignee.modifiee' => 'Lignée renommée',
         'compte.cree' => 'Compte créé',
         'compte.desactive' => 'Compte désactivé',
@@ -175,7 +176,11 @@ final class LectureJournal
             return 'Système';
         }
 
-        return $this->nomMembre((int) $e->user_id) ?? 'Membre supprimé';
+        $nom = $this->nomMembre((int) $e->user_id) ?? 'Membre supprimé';
+        // Login (adresse e-mail) de l'auteur au moment de l'action (décision du 1er déc. 2026).
+        $login = $e->getAttribute('auteur_login');
+
+        return is_string($login) && $login !== '' ? "{$nom} ({$login})" : $nom;
     }
 
     /** Ce sur quoi porte l'action, en clair ; rien quand c'est l'auteur lui-même. */
