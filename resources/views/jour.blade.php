@@ -22,7 +22,21 @@
         @elseif ($etat === \App\Domain\Calendrier\EtatCreneau::PasOuvert)
             <p class="text-sm">Pas encore ouvert : l'année scolaire s'ouvre dès que les dates de ses vacances de Noël et de février sont connues.</p>
         @elseif ($etat === \App\Domain\Calendrier\EtatCreneau::Ferme)
-            <p class="text-sm">L'appartement est fermé ce jour-là.</p>
+            {{-- US-605-P1 : le motif de la fermeture est visible par tous les membres. --}}
+            <p class="rounded-lg bg-fond p-3" data-fermeture><strong>L'appartement est fermé : {{ $situation->motifFermeture }}.</strong><br><span class="text-sm text-gris">{{ ucfirst((string) $situation->periodeFermeture) }}.</span></p>
+            @foreach ($situation->sousFermeture as $r)
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-alerte bg-alerte-fond p-3" data-sous-fermeture="{{ $r->id }}">
+                    <strong>{{ $r->user?->prenom }} {{ $r->user?->nom }}</strong>
+                    <span class="text-sm">{{ $r->mode === 'exclusive' ? 'Exclusive' : 'Ouverte' }}</span>
+                    @if ($r->nombre_personnes)<span class="text-sm">{{ $r->nombre_personnes }} pers.</span>@endif
+                    @if ($r->en_conflit_le !== null)
+                        <span class="rounded-full bg-white px-2 text-xs font-bold text-alerte">En conflit avec la fermeture{{ $r->user_id === $moi && ! $admin ? ' : un admin va vous contacter' : '' }}</span>
+                        @if ($admin)<a href="{{ route('admin.parametres') }}#conflits-fermeture" class="ml-auto flex min-h-11 items-center rounded-lg border border-bord-fort bg-white px-4 font-bold">Décider</a>@endif
+                    @else
+                        <span class="rounded-full bg-white px-2 text-xs font-bold text-alerte">Maintenue malgré la fermeture</span>
+                    @endif
+                </div>
+            @endforeach
         @elseif ($situation->reservations === [])
             <p class="text-sm">Libre.</p>
         @else

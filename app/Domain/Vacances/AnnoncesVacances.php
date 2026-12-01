@@ -90,10 +90,10 @@ final class AnnoncesVacances
      *
      * @param  list<string>  $lignes
      */
-    public function alerterAdmins(string $gabarit, string $intro, array $lignes): void
+    public function alerterAdmins(string $gabarit, string $intro, array $lignes, ?string $lien = null): void
     {
         foreach (BoiteEnvoi::adressesAdmins() as $admin) {
-            $this->boite->deposer($gabarit, [$admin], [], ['intro' => $intro, 'lignes' => $lignes, 'lien' => route('admin.vacances')]);
+            $this->boite->deposer($gabarit, [$admin], [], ['intro' => $intro, 'lignes' => $lignes, 'lien' => $lien ?? route('admin.vacances')]);
         }
         $this->boite->envoyer();
     }

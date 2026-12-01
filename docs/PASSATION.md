@@ -31,9 +31,9 @@ Les documents de référence (PRD, RFC, ADR 001 à 024, user stories, plan) sont
 ### Reste à faire
 
 1. Constater deux passages de la tâche planifiée (T03, T10).
-2. Lot 2 sans écran : fermetures (US-605) et paramètres (US-606 à US-608 : sources, dates de
-   saison) ; les valeurs par défaut du code s'appliquent en attendant. La limitation des
-   réservations a son écran depuis le 1er décembre (Admin → Paramètres, voir plus bas).
+2. Lot 2 sans écran : paramètres (US-606 à US-608 : sources, dates de saison) ; les valeurs par
+   défaut du code s'appliquent en attendant. La limitation des réservations et les fermetures ont
+   leur écran depuis le 1er décembre (Admin → Paramètres, voir plus bas).
 3. Parcours navigateur de l'US-906 (seul `tests/Browser/SanteTest.php` existe).
 4. Essayer une réservation par l'assistant IA : la lecture marche en production depuis la PR #74
    (`/.well-known` laissé passer par `public/.htaccess`).
@@ -73,6 +73,20 @@ Décisions de Pascal du 1er décembre 2026, écran Admin → Paramètres :
   même délai Y ;
 - les admins y sont soumis pour eux-mêmes ; pas quand ils corrigent la réservation d'un membre ;
 - valeurs à 0 dans le code ; réglages conseillés à saisir par Pascal : 0 / 2 / 1 / 14.
+
+## Fermetures de l'appartement (1er décembre 2026)
+
+US-605, décisions de Pascal du 1er décembre 2026, carte de l'écran Admin → Paramètres
+(`ServiceFermetures`, `FermeturesController`) :
+- jours entiers (journées et nuits) ; motif obligatoire, visible par tous les membres (calendrier,
+  infobulle, détail du jour, message de refus d'une réservation) ;
+- refusées : dates passées, dates touchant les vacances de Noël ou de février, chevauchement d'une
+  autre fermeture, plus d'un an ; pas de modification (on retire et on recrée) ;
+- réservations touchées : confirmation d'abord, puis « En conflit » (même une réservation déjà
+  maintenue malgré les vacances), e-mail aux admins ; arbitrage Maintenir / Annuler comme pour les
+  vacances, le membre est prévenu à l'arbitrage seulement ; aucune annulation automatique ;
+- « Retirer » rouvre les dates et lève les conflits qui ne venaient que de cette fermeture ;
+  création, retrait et levée de conflit sont au journal.
 
 ## Critères d'acceptation
 

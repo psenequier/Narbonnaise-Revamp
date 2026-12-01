@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Écran Admin → Paramètres : limitation des réservations (US-310, US-311), en saison
+ * Écran Admin → Paramètres : fermetures de l'appartement (US-605) et limitation des réservations (US-310, US-311), en saison
  * seulement (décisions de Pascal du 1er déc. 2026). Chaque changement est journalisé avec
  * l'ancienne et la nouvelle valeur (US-604-P1, par Parametres::modifier).
  */
@@ -30,7 +30,7 @@ final class ParametresController
     /** 3 ans au plus : une valeur plus grande est sûrement une faute de frappe. */
     private const MAXIMUM = 1095;
 
-    public function index(Parametres $parametres): View
+    public function index(Parametres $parametres, \App\Domain\Fermetures\ServiceFermetures $fermetures): View
     {
         $aujourdhui = DateTimeImmutable::createFromInterface(now('Europe/Paris')->startOfDay());
         $saison = $parametres->saisonDe($aujourdhui);
@@ -43,6 +43,12 @@ final class ParametresController
             'entreVacances' => \App\Domain\Equite\Saison::entreVacances($saison->libelle),
             'saison' => $saison,
             'aujourdhui' => $aujourdhui,
+            // Fermetures de l'appartement (US-605-P3) : à venir avec le nombre de conflits, puis les passées.
+            'fermeturesAVenir' => \App\Models\Fermeture::query()->with('auteur:id,prenom,nom')
+                ->where('fin', '>=', $aujourdhui->format('Y-m-d'))->orderBy('debut')->get(),
+            'fermeturesPassees' => \App\Models\Fermeture::query()
+                ->where('fin', '<', $aujourdhui->format('Y-m-d'))->orderByDesc('debut')->limit(20)->get(),
+            'conflitsFermeture' => $fermetures->conflits(),
         ]);
     }
 

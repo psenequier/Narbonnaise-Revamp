@@ -5,5 +5,5 @@
 @foreach ($d['lignes'] as $ligne)<li>{{ $ligne }}</li>@endforeach
 </ul>
 @endif
-<p style="margin:16px 0 0"><a href="{{ $d['lien'] }}" style="color:#12433F;font-weight:700">Ouvrir le calendrier</a> (connexion requise)</p>
+<p style="margin:16px 0 0"><a href="{{ $d['lien'] }}" style="color:#12433F;font-weight:700">Ouvrir Admin → Paramètres</a> (connexion requise)</p>
 @endcomponent
