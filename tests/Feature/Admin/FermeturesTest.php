@@ -33,7 +33,7 @@ it('US-605-P1 ferme les créneaux avec un motif visible dans le calendrier et le
         ->and(Journal::where('action', 'fermeture.creee')->where('objet_id', $f->id)->exists())->toBeTrue();
 
     $this->actingAs($this->membre)->get('/jour/2027-04-21')->assertOk()
-        ->assertSee('L&#039;appartement est fermé : Travaux de peinture.', false)
+        ->assertSee("L'appartement est fermé : Travaux de peinture.", false)
         ->assertSee('Du lundi 19 avril 2027 au vendredi 23 avril 2027');
     $this->get('/calendrier/2027-04')->assertOk()->assertSee('Fermé · Travaux de peinture');
     $this->actingAs($this->admin)->get('/admin/journal')->assertSee('Fermeture de l&#039;appartement', false);
