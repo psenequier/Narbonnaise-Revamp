@@ -5,3 +5,6 @@
 10044	IGNORE	Redirection vers /login d'un visiteur non connecté : le corps ne contient que l'URL de destination.
 10049	IGNORE	Informatif : pages privées volontairement non mises en cache.
 10112	IGNORE	Informatif : détection de la gestion de session.
+10021	IGNORE	En-tête X-Content-Type-Options absent seulement sur les fichiers statiques servis par « php artisan serve » en CI ; en production, public/.htaccess l'ajoute partout et le middleware EnTetesSecurite sur les pages.
+90004	IGNORE	En-tête Cross-Origin-Resource-Policy : même cas, fichiers statiques en CI seulement ; ajouté par public/.htaccess en production.
+90027	IGNORE	Cookie Slack Detector : informatif, ZAP note que la session n'est pas exigée sur certaines pages publiques (connexion, robots.txt, favicon), ce qui est voulu.
