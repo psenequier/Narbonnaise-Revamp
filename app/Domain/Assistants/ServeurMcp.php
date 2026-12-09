@@ -7,7 +7,7 @@ namespace App\Domain\Assistants;
 use App\Domain\Reservations\ReservationRefusee;
 use App\Models\AccesAssistant;
 use App\Models\Journal;
-use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Database\QueryException;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -19,7 +19,11 @@ final class ServeurMcp
 {
     public const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 
-    public function __construct(private readonly OutilsAssistant $outils) {}
+    public function __construct(
+        private readonly OutilsAssistant $outils,
+        private readonly GardeAssistants $garde,
+        private readonly StatsAssistants $stats,
+    ) {}
 
     /**
      * @param  array<mixed>  $message
@@ -39,6 +43,13 @@ final class ServeurMcp
             return self::erreur(null, -32600, 'Une requête JSON-RPC porte un identifiant non nul.');
         }
         $params = is_array($message['params'] ?? null) ? $message['params'] : [];
+
+        // Anti-rafale (décision de Pascal du 9 déc. 2026) : un message clair plutôt qu'une erreur HTTP,
+        // pour que l'assistant puisse l'expliquer au membre.
+        $refus = $methode === 'initialize' ? null : $this->garde->avantDemande($acces);
+        if ($refus !== null) {
+            return $methode === 'tools/call' ? self::refus($id, $refus) : self::erreur($id, -32000, $refus);
+        }
 
         return match ($methode) {
             'initialize' => self::resultat($id, $this->initialiser($params)),
@@ -64,7 +75,9 @@ final class ServeurMcp
             'instructions' => 'Calendrier, réservations et statistiques de l\'appartement familial de Chamrousse (Le Recoin). '
                 .'Chaque date a deux créneaux : la journée (J) et la nuit qui commence ce soir-là (N). '
                 .'Les vacances de Noël et de février sont attribuées aux lignées par les admins et ne se réservent pas. '
-                .'Avant toute réservation, modification ou annulation, demandez confirmation au membre.',
+                .'Avant toute réservation, modification ou annulation, demandez confirmation au membre. '
+                .'Les mêmes règles que sur le site s\'appliquent, plus des limites propres aux assistants ; '
+                .'en cas de refus, redites au membre le message reçu, qui explique quoi faire.',
         ];
     }
 
@@ -86,16 +99,17 @@ final class ServeurMcp
 
             return self::erreur($id, -32602, 'Outil inconnu : '.mb_substr($nom, 0, 60).'.');
         }
-        // US-1004-N4 : 30 actions par minute au plus, comme sur le site.
-        if (in_array($nom, OutilsAssistant::ACTIONS, true)) {
-            $cle = 'assistant-actions:'.$acces->user_id;
-            if (RateLimiter::tooManyAttempts($cle, (int) config('assistants.actions_par_minute', 30))) {
-                throw new TropDAppels(RateLimiter::availableIn($cle));
-            }
-            RateLimiter::hit($cle, 60);
-        }
         /** @var \App\Models\User $membre */
         $membre = $acces->user;
+        $action = in_array($nom, OutilsAssistant::ACTIONS, true);
+        $debut = hrtime(true);
+
+        $refus = $this->garde->coupe() ?? ($action ? $this->garde->avantAction($membre) : null);
+        if ($refus !== null) {
+            $this->stats->compter($membre->id, $nom, demandes: 1, refus: 1);
+
+            return self::refus($id, $refus);
+        }
 
         Journal::ecrire('assistant.appel', $acces, array_filter([
             'outil' => $nom,
@@ -104,12 +118,36 @@ final class ServeurMcp
             'au' => is_string($arguments['au'] ?? null) ? mb_substr($arguments['au'], 0, 10) : null,
         ], fn ($v) => $v !== null));
 
+        $erreur = null;
+        $donnees = [];
         try {
-            $donnees = $this->outils->appeler($nom, $arguments, $membre);
-        } catch (ErreurOutil|ReservationRefusee $refus) {
-            return self::resultat($id, ['content' => [['type' => 'text', 'text' => $refus->getMessage()]], 'isError' => true]);
+            $donnees = $action
+                ? $this->outils->appeler($nom, $arguments, $membre)
+                : CacheLectures::lire($nom, $arguments, $membre->id, fn () => $this->outils->appeler($nom, $arguments, $membre));
+        } catch (ErreurOutil|ReservationRefusee $e) {
+            $erreur = $e->getMessage();
         } catch (ValidationException $e) {
-            return self::resultat($id, ['content' => [['type' => 'text', 'text' => implode(' ', $e->validator->errors()->all())]], 'isError' => true]);
+            $erreur = implode(' ', $e->validator->errors()->all());
+        } catch (QueryException $e) {
+            // Délai maximal dépassé (MySQL : max_execution_time, erreur 3024) : rien n'est enregistré.
+            if (! str_contains($e->getMessage(), '3024')) {
+                throw $e;
+            }
+            $erreur = 'La demande a pris trop de temps et a été arrêtée ; rien n\'a été enregistré. '
+                .'Réessayez avec une période plus courte.';
+        } finally {
+            $this->stats->compter($membre->id, $nom, demandes: 1, refus: $erreur !== null ? 1 : 0,
+                dureeMs: intdiv(hrtime(true) - $debut, 1_000_000));
+        }
+        if ($erreur !== null) {
+            if ($action) {
+                $this->garde->actionRefusee($membre, $nom, $erreur);
+            }
+
+            return self::refus($id, $erreur);
+        }
+        if ($action) {
+            $this->garde->actionFaite($membre, $nom);
         }
 
         return self::resultat($id, [
@@ -117,6 +155,16 @@ final class ServeurMcp
             'structuredContent' => $donnees,
             'isError' => false,
         ]);
+    }
+
+    /**
+     * Refus lisible par l'assistant : un résultat d'outil en erreur, avec le message à redire au membre.
+     *
+     * @return array<string, mixed>
+     */
+    private static function refus(int|string $id, string $message): array
+    {
+        return self::resultat($id, ['content' => [['type' => 'text', 'text' => $message]], 'isError' => true]);
     }
 
     /** @return array<string, mixed> */

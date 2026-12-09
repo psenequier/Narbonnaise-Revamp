@@ -49,7 +49,71 @@ final class ParametresController
             'fermeturesPassees' => \App\Models\Fermeture::query()
                 ->where('fin', '<', $aujourdhui->format('Y-m-d'))->orderByDesc('debut')->limit(20)->get(),
             'conflitsFermeture' => $fermetures->conflits(),
+        ] + self::assistants(request()));
+    }
+
+    /** Périodes de l'écran Statistiques des assistants : libellé → nombre de jours. */
+    public const PERIODES_ASSISTANTS = ['14j' => 14, '30j' => 30, '4m' => 122, '2a' => 730];
+
+    /**
+     * Section « Assistants IA » (décisions de Pascal du 9 déc. 2026) : réglages, protections fixes
+     * (expliquées, non modifiables ici), statistiques et accès autorisés.
+     *
+     * @return array<string, mixed>
+     */
+    private static function assistants(Request $request): array
+    {
+        $periode = (string) $request->query('periode_ia', '14j');
+        $periode = array_key_exists($periode, self::PERIODES_ASSISTANTS) ? $periode : '14j';
+
+        return [
+            'assistants' => \App\Domain\Assistants\ReglagesAssistants::lire(app(Parametres::class)),
+            'periodeIa' => $periode,
+            'statsIa' => app(\App\Domain\Assistants\StatsAssistants::class)->periode(self::PERIODES_ASSISTANTS[$periode]),
+            'accesIa' => \App\Models\AccesAssistant::query()->enCours()->with('user:id,prenom,nom', 'client:id,nom,domaine')
+                ->orderByDesc('utilise_le')->get(),
+            'actionsIaDuJour' => \Illuminate\Support\Facades\DB::table('assistants_stats_jour')
+                ->where('jour', now('Europe/Paris')->format('Y-m-d'))->groupBy('user_id')
+                ->selectRaw('user_id, SUM(actions) AS actions')->pluck('actions', 'user_id')->map(fn ($n) => (int) $n)->all(),
+        ];
+    }
+
+    /** Réglages des assistants IA : chaque changement est journalisé (Parametres::modifier). */
+    public function reglerAssistants(Request $request, Parametres $parametres): RedirectResponse
+    {
+        $regles = ['mode' => ['required', 'in:'.implode(',', array_keys(\App\Domain\Assistants\ReglagesAssistants::MODES))], 'exclusives' => ['required', 'in:0,1']];
+        foreach (array_keys(\App\Domain\Assistants\ReglagesAssistants::NOMBRES) as $champ) {
+            $regles[$champ] = ['required', 'integer', 'min:0', 'max:'.self::MAXIMUM];
+        }
+        $valide = $request->validate($regles, [
+            'mode.*' => 'Choisissez ce que les assistants peuvent faire.',
+            'exclusives.*' => 'Choisissez si les réservations exclusives sont autorisées.',
+            '*.required' => 'Indiquez un nombre (0 pour aucune limite en plus).',
+            '*.integer' => 'Indiquez un nombre entier de 0 à '.self::MAXIMUM.'.',
+            '*.min' => 'Indiquez un nombre entier de 0 à '.self::MAXIMUM.'.',
+            '*.max' => 'Indiquez un nombre entier de 0 à '.self::MAXIMUM.'.',
         ]);
+
+        /** @var User $admin */
+        $admin = $request->user();
+        $valeurs = ['assistants.mode' => (string) $valide['mode'], 'assistants.exclusives' => (string) $valide['exclusives']];
+        foreach (\App\Domain\Assistants\ReglagesAssistants::NOMBRES as $champ => $cle) {
+            $valeurs[$cle] = (string) (int) $valide[$champ];
+        }
+        // Remettre « Lire et réserver » efface l'avis du disjoncteur.
+        if ($valeurs['assistants.mode'] === \App\Domain\Assistants\ReglagesAssistants::RESERVATION) {
+            $valeurs['assistants.disjoncte_le'] = '';
+        }
+        $changes = 0;
+        foreach ($valeurs as $cle => $valeur) {
+            if ($parametres->lire($cle) !== $valeur) {
+                $parametres->modifier($cle, $valeur, $admin);
+                $changes++;
+            }
+        }
+
+        return redirect()->to(route('admin.parametres').'#assistants')
+            ->with('status', $changes > 0 ? 'Réglages des assistants enregistrés.' : 'Aucun changement.');
     }
 
     public function limitation(Request $request, Parametres $parametres): RedirectResponse

@@ -95,6 +95,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Paramètres : limitation des réservations (US-310, US-311).
         Route::get('/parametres', [\App\Http\Controllers\Admin\ParametresController::class, 'index'])->name('parametres');
         Route::put('/parametres/limitation', [\App\Http\Controllers\Admin\ParametresController::class, 'limitation'])->name('parametres.limitation');
+        Route::put('/parametres/assistants', [\App\Http\Controllers\Admin\ParametresController::class, 'reglerAssistants'])->name('parametres.assistants');
+        Route::delete('/assistants/{acces}', [\App\Http\Controllers\Admin\AssistantsAdminController::class, 'retirer'])->whereNumber('acces')->name('assistants.retirer');
+        Route::delete('/assistants', [\App\Http\Controllers\Admin\AssistantsAdminController::class, 'retirerTout'])->name('assistants.retirer-tout');
         // Fermetures de l'appartement (US-605).
         Route::post('/fermetures', [\App\Http\Controllers\Admin\FermeturesController::class, 'creer'])->name('fermetures.creer');
         Route::delete('/fermetures/{fermeture}', [\App\Http\Controllers\Admin\FermeturesController::class, 'retirer'])->whereNumber('fermeture')->name('fermetures.retirer');

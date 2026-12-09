@@ -45,6 +45,11 @@ class Journal extends Model
             ? auth()->user()?->getAttribute('email')
             : User::query()->whereKey($auteur)->value('email');
 
+        if (! str_starts_with($action, 'assistant.') && $action !== 'connexion') {
+            // Les réponses des assistants gardées en cache sont renouvelées à chaque modification des données.
+            \App\Domain\Assistants\CacheLectures::donneesModifiees();
+        }
+
         return self::create([
             'user_id' => $id,
             // Login de l'auteur (son adresse e-mail), recopié pour rester lisible s'il change.

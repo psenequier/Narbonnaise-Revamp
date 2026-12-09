@@ -1,4 +1,4 @@
-# Critères d'acceptation exportés du document des user stories (rev 24, 27/10/2026 ; mis à jour le 7/11/2026, puis le 30/11/2026 d'après le code : US-101-N5, US-201-P13, US-410, US-609).
+# Critères d'acceptation exportés du document des user stories (rev 24, 27/10/2026 ; mis à jour le 7/11/2026, puis le 30/11/2026 d'après le code : US-101-N5, US-201-P13, US-410, US-609 ; le 9/12/2026 : US-1005 à US-1009, sécurisation des assistants IA).
 # Format : identifiant, lot. Régénérer à chaque modification du document.
 # La CI liste les critères MVP sans test ; le contrôle devient bloquant quand
 # la variable de dépôt CRITERES_BLOQUANTS vaut « oui » (prévu à la recette, T37).
@@ -449,3 +449,25 @@ US-1004-N1 Lot3
 US-1004-N2 Lot3
 US-1004-N3 Lot3
 US-1004-N4 Lot3
+US-1005-P1 Lot3
+US-1005-P2 Lot3
+US-1005-P3 Lot3
+US-1005-N1 Lot3
+US-1006-P1 Lot3
+US-1006-P2 Lot3
+US-1006-P3 Lot3
+US-1006-P4 Lot3
+US-1006-P5 Lot3
+US-1006-N1 Lot3
+US-1007-P1 Lot3
+US-1007-P2 Lot3
+US-1007-P3 Lot3
+US-1007-P4 Lot3
+US-1007-P5 Lot3
+US-1007-P6 Lot3
+US-1008-P1 Lot3
+US-1008-P2 Lot3
+US-1009-P1 Lot3
+US-1009-P2 Lot3
+US-1009-P3 Lot3
+US-1009-P4 Lot3

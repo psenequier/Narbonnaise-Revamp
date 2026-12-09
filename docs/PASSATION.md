@@ -232,6 +232,16 @@ user stories à jour sont dans `contexte/` (privé). Changements :
   de passe, à la désactivation ou à la suppression. Serveur OAuth intégré (`app/Domain/Assistants`),
   sans dépendance. À vérifier en répétition : en-tête `Authorization` transmis par OVH ; à dire
   dans la page de confidentialité (noms envoyés au fournisseur d'assistant).
+- **Sécurisation des assistants IA** (US-1005 à US-1009, décisions de Pascal du 9 déc. 2026) :
+  section « Assistants IA » dans Admin → Règles de réservation (interrupteur Lire et réserver /
+  Lecture seule / Coupé, 3 actions par membre et par jour, 7 nuits, 60 jours à l'avance,
+  exclusives, disjoncteur à 10 actions par heure qui passe tout en lecture seule et prévient
+  les admins). Protections fixes dans `config/assistants.php` (variables `MCP_*`), expliquées à
+  l'écran : 5 actions et 30 demandes par minute et par membre, 120 par minute pour toutes les IA
+  et par IP, IP bloquée 15 min après 20 faux jetons, pause de 15 min après 5 refus en 10 min,
+  10 s par demande, lectures en cache. Refus = message clair pour l'assistant
+  (`GardeAssistants`). Une annulation par l'assistant attend le clic du membre dans l'e-mail.
+  Statistiques des assistants : table `assistants_stats_jour`, gardée 2 ans (ménage de nuit).
 
 ## Questions ouvertes (à trancher avec Pascal, données dans GRR)
 
