@@ -313,9 +313,9 @@ final class Autorisations
     }
 
     /** US-1002-P2 : « Retirer » dans le profil. */
-    public function retirer(AccesAssistant $acces): void
+    public function retirer(AccesAssistant $acces, string $motif = 'retiré par le membre'): void
     {
         $acces->forceFill(['revoque_le' => now()])->save();
-        Journal::ecrire('assistant.retire', $acces, ['motif' => 'retiré par le membre']);
+        Journal::ecrire('assistant.retire', $acces, ['motif' => $motif]);
     }
 }

@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
  * - journal des actions tournant : les lignes de plus de 4 mois sont effacées (elles emportent
  *   leur adresse IP : l'ancienne purge des IP à 12 mois n'a plus d'objet) ;
  * - boîte d'envoi : e-mails partis effacés après 3 mois, e-mails en échec après 6 mois ;
- * - cache en base périmé et jetons de réinitialisation de mot de passe expirés.
+ * - cache en base périmé et jetons de réinitialisation de mot de passe expirés ;
+ * - résumé quotidien des demandes des assistants IA : gardé 2 ans (décision du 9 déc. 2026).
  *
  * Requêtes directes : le modèle Journal refuse toute suppression (aucune route ne le modifie).
  */
@@ -27,7 +28,7 @@ final class MenageStockage extends Command
 
     protected $signature = 'stockage:menage';
 
-    protected $description = 'Efface le journal de plus de 4 mois, les vieux e-mails et le cache périmé';
+    protected $description = 'Efface le journal de plus de 4 mois, les vieux e-mails, le cache périmé et les statistiques des assistants de plus de 2 ans';
 
     public function handle(): int
     {
@@ -45,9 +46,12 @@ final class MenageStockage extends Command
         $cache = DB::table('cache')->where('expiration', '<', now()->getTimestamp())->delete()
             + DB::table('cache_locks')->where('expiration', '<', now()->getTimestamp())->delete();
 
+        $assistants = app(\App\Domain\Assistants\StatsAssistants::class)->purger();
+
         $this->call('auth:clear-resets');
 
-        $this->info("Journal : {$journal} ligne(s) effacée(s). E-mails : {$partis} partis, {$enEchec} en échec. Cache : {$cache} entrée(s).");
+        $this->info("Journal : {$journal} ligne(s) effacée(s). E-mails : {$partis} partis, {$enEchec} en échec. Cache : {$cache} entrée(s). "
+            ."Statistiques des assistants : {$assistants} jour(s).");
 
         return self::SUCCESS;
     }

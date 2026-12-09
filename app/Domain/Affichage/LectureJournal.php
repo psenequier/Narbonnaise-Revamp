@@ -66,6 +66,11 @@ final class LectureJournal
         'assistant.refuse' => 'Assistant IA refusé',
         'assistant.retire' => 'Accès d\'un assistant IA retiré',
         'assistant.appel' => 'Demande d\'un assistant IA',
+        'assistant.refus' => 'Action d\'un assistant IA refusée',
+        'assistant.limite' => 'Limite des assistants IA atteinte',
+        'assistant.ip_bloquee' => 'Adresse bloquée après des connexions d\'assistant invalides',
+        'assistant.disjoncteur' => 'Disjoncteur : assistants IA passés en lecture seule',
+        'assistant.annulation_demandee' => 'Annulation demandée par un assistant IA (à confirmer par le membre)',
         'reprise.import' => 'Données de GRR importées',
         'reprise.attribution_validee' => 'Attribution reprise de GRR validée',
         'reprise.archive_telechargee' => 'Archive de GRR téléchargée',
@@ -114,6 +119,9 @@ final class LectureJournal
         'apres' => 'Dates',
         'cause' => 'Cause',
         'avant' => 'Dates',
+        'limite' => 'Limite',
+        'seuil' => 'Seuil (actions par heure)',
+        'minutes' => 'Durée du blocage (minutes)',
     ];
 
     private const PARAMETRES = [
@@ -131,6 +139,13 @@ final class LectureJournal
         'station.webcams' => 'Page des webcams',
         'station.massif_bra' => 'Massif du bulletin d\'avalanche',
         'station.bulletin_avalanche' => 'Page du bulletin d\'avalanche',
+        'assistants.mode' => 'Assistants IA : ce qu\'ils peuvent faire',
+        'assistants.actions_par_jour' => 'Assistants IA : actions par membre et par jour',
+        'assistants.nuits_max' => 'Assistants IA : nuits au plus par réservation',
+        'assistants.jours_avance_max' => 'Assistants IA : réservation au plus tôt (jours)',
+        'assistants.exclusives' => 'Assistants IA : réservations exclusives',
+        'assistants.disjoncteur_par_heure' => 'Assistants IA : disjoncteur (actions par heure)',
+        'assistants.disjoncte_le' => 'Assistants IA : disjoncteur déclenché le',
     ];
 
     private const VALEURS = [
@@ -138,6 +153,7 @@ final class LectureJournal
         'membre' => 'membre',
         'lecture' => 'lecture',
         'reservation' => 'réservation',
+        'coupe' => 'coupé',
     ];
 
     /** @var array<array-key, string> */

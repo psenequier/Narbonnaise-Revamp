@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Assistants;
 
 use App\Domain\Assistants\OutilNonAutorise;
 use App\Domain\Assistants\ServeurMcp;
-use App\Domain\Assistants\TropDAppels;
 use App\Models\AccesAssistant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -41,9 +40,6 @@ final class McpController
             return $this->json(ServeurMcp::erreur($id, -32001, 'Cet outil demande le droit « Réserver, modifier et annuler en mon nom ».'), 403)
                 ->header('WWW-Authenticate', 'Bearer error="insufficient_scope", scope="lecture reservation", resource_metadata="'
                     .url('/.well-known/oauth-protected-resource/mcp').'"');
-        } catch (TropDAppels $e) {
-            return response()->json(['error' => 'too_many_requests', 'error_description' => $e->getMessage()], 429)
-                ->header('Retry-After', (string) $e->secondes);
         }
 
         return $reponse === null ? response('', 202) : $this->json($reponse);

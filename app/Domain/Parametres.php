@@ -40,6 +40,16 @@ final class Parametres
         // Redirection de tous les e-mails vers une seule adresse pendant les essais (écran E-mails).
         // Absente de la base : MAIL_REDIRIGER_VERS de partage/.env ; « aucune » : pas de redirection.
         'emails.redirection' => '',
+        // Assistants IA (décisions de Pascal du 9 déc. 2026) : limites qui s'ajoutent aux règles du site.
+        // Mode : « reservation » (lire et réserver), « lecture » (lecture seule) ou « coupe ». 0 = pas de limite en plus.
+        'assistants.mode' => 'reservation',
+        'assistants.actions_par_jour' => '3',
+        'assistants.nuits_max' => '7',
+        'assistants.jours_avance_max' => '60',
+        'assistants.exclusives' => '1',
+        'assistants.disjoncteur_par_heure' => '10',
+        // Date et heure (Paris) du dernier passage automatique en lecture seule par le disjoncteur ; vide sinon.
+        'assistants.disjoncte_le' => '',
     ];
 
     public function lire(string $cle): string

@@ -141,4 +141,167 @@
         </div>
     </form>
 </section>
+
+{{-- Assistants IA (décisions de Pascal du 9 déc. 2026) : limites en plus des règles du site, protections fixes
+     expliquées, statistiques (résumé quotidien gardé 2 ans) et accès autorisés. --}}
+@php($ia = $assistants)
+<section class="flex flex-col gap-4 rounded-2xl border border-bord bg-white p-5" aria-labelledby="assistants" data-assistants>
+    <div class="flex flex-col gap-1">
+        <h2 id="assistants" class="text-lg font-extrabold">Assistants IA (Claude, ChatGPT…)</h2>
+        <p class="text-sm text-gris">Une réservation faite par un assistant suit d'abord <strong>toutes</strong> les règles ci-dessus, comme sur le site. Les limites ci-dessous s'y <strong>ajoutent</strong>. 0 = pas de limite en plus.</p>
+    </div>
+    @if ($ia->disjoncteLe !== null && $ia->mode !== \App\Domain\Assistants\ReglagesAssistants::RESERVATION)
+        <p role="alert" class="rounded-lg border border-erreur p-3 text-sm" data-disjoncte><strong>Disjoncteur déclenché le {{ \Illuminate\Support\Carbon::parse($ia->disjoncteLe)->locale('fr')->translatedFormat('j F à H\hi') }}</strong> : trop d'actions par assistant en une heure, ils sont passés en lecture seule. Regardez le <a href="{{ route('admin.journal') }}" class="font-bold text-sapin underline">journal</a>, puis choisissez « Lire et réserver » et enregistrez pour les remettre en marche.</p>
+    @endif
+    <form method="POST" action="{{ route('admin.parametres.assistants') }}" class="flex flex-col text-sm">
+        @csrf
+        @method('PUT')
+        <fieldset class="flex flex-wrap items-center justify-between gap-3 border-t border-bord-doux py-4">
+            <legend class="sr-only">Ce que les assistants peuvent faire</legend>
+            <span class="flex min-w-0 flex-1 flex-col" style="flex-basis:16rem"><strong>Ce que les assistants peuvent faire</strong><span class="text-gris">Coupé : aucun outil ne répond. Lecture seule : calendrier, disponibilités, statistiques et réservations du membre.</span></span>
+            <span class="flex flex-col gap-1">
+                @foreach (\App\Domain\Assistants\ReglagesAssistants::MODES as $valeur => $libelle)
+                    <label class="flex min-h-8 items-center gap-2"><input type="radio" name="mode" value="{{ $valeur }}" @checked(old('mode', $ia->mode) === $valeur)> {{ $libelle }}</label>
+                @endforeach
+            </span>
+        </fieldset>
+        @error('mode')<p class="pb-3 text-erreur">{{ $message }}</p>@enderror
+        @foreach ([
+            ['actions_par_jour', 'Actions par membre et par jour', 'Réserver, modifier et annuler confondus, de minuit à minuit.', $ia->actionsParJour, 'actions'],
+            ['nuits_max', 'Nuits au plus par réservation', 'Au-delà, le membre réserve sur le site.', $ia->nuitsMax, 'nuits'],
+            ['jours_avance_max', 'Réservation au plus tôt', 'Jours maximum entre aujourd\'hui et le premier créneau, toute l\'année.', $ia->joursAvanceMax, 'jours'],
+            ['disjoncteur_par_heure', 'Disjoncteur', 'Au-delà, tous les assistants passent en lecture seule et les admins reçoivent un e-mail. Un admin remet « Lire et réserver ».', $ia->disjoncteurParHeure, 'actions / heure, tous membres'],
+        ] as [$nom, $titre, $aide, $valeur, $unite])
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-bord-doux py-4">
+                <label for="ia_{{ $nom }}" class="flex min-w-0 flex-1 flex-col" style="flex-basis:16rem"><strong>{{ $titre }}</strong><span class="text-gris">{{ $aide }}</span></label>
+                <span class="flex items-center gap-2"><input id="ia_{{ $nom }}" name="{{ $nom }}" type="number" min="0" max="1095" required value="{{ old($nom, $valeur) }}" class="{{ $champ }}"><span class="font-bold text-texte-2">{{ $unite }}</span></span>
+            </div>
+            @error($nom)<p class="pb-3 text-erreur">{{ $message }}</p>@enderror
+        @endforeach
+        <fieldset class="flex flex-wrap items-center justify-between gap-3 border-t border-bord-doux py-4">
+            <legend class="sr-only">Réservations exclusives</legend>
+            <span class="flex min-w-0 flex-1 flex-col" style="flex-basis:16rem"><strong>Réservations exclusives</strong><span class="text-gris">Une réservation exclusive bloque l'appartement pour les autres.</span></span>
+            <span class="flex flex-col gap-1">
+                <label class="flex min-h-8 items-center gap-2"><input type="radio" name="exclusives" value="1" @checked(old('exclusives', $ia->exclusives ? '1' : '0') === '1')> Autorisées</label>
+                <label class="flex min-h-8 items-center gap-2"><input type="radio" name="exclusives" value="0" @checked(old('exclusives', $ia->exclusives ? '1' : '0') === '0')> Sur le site seulement</label>
+            </span>
+        </fieldset>
+        @error('exclusives')<p class="pb-3 text-erreur">{{ $message }}</p>@enderror
+        <p class="rounded-lg bg-fond p-3" data-en-clair-ia><strong>En clair :</strong> {{ $ia->enClair() }} Une annulation demandée par un assistant n'est faite qu'après un clic du membre, connecté, sur le lien de l'e-mail qu'il reçoit.</p>
+        <div class="flex flex-wrap items-center gap-3 pt-4">
+            <button class="h-11 rounded-lg bg-sapin px-4 font-bold text-white">Enregistrer</button>
+            <span class="text-gris">Chaque changement est inscrit au journal des actions.</span>
+        </div>
+    </form>
+</section>
+
+<section class="flex flex-col gap-3 rounded-2xl border border-bord bg-white p-5" aria-labelledby="assistants-protections" data-assistants-protections>
+    <div class="flex flex-col gap-1">
+        <h2 id="assistants-protections" class="text-lg font-extrabold">Protections automatiques des assistants</h2>
+        <p class="text-sm text-gris">Fixées sur le serveur pour protéger l'hébergement (non modifiables ici). Le blocage est court, et l'assistant reçoit un message clair à redire au membre : ce qui bloque, quand réessayer, et qu'il peut toujours passer par le site.</p>
+    </div>
+    <div class="overflow-x-auto"><table class="w-full text-left text-sm" style="min-width:600px">
+        <thead class="text-gris"><tr><th class="py-2">Protection</th><th>Limite</th><th>Ce qui se passe</th></tr></thead>
+        <tbody>
+        @foreach ([
+            ['Rafale d\'actions', config('assistants.actions_par_minute').' par minute et par membre', 'Refus, réessayer dans moins d\'une minute'],
+            ['Rafale de demandes (lectures comprises)', config('assistants.appels_par_minute').' par minute et par membre', 'Refus, réessayer dans moins d\'une minute'],
+            ['Toutes les IA ensemble', config('assistants.global_par_minute').' demandes par minute', 'Refus pour tous, moins d\'une minute'],
+            ['Par adresse IP', config('assistants.ip_par_minute').' demandes par minute', 'Refus, moins d\'une minute'],
+            ['Faux jetons', config('assistants.jetons_invalides_max').' en une minute', 'Adresse IP bloquée '.config('assistants.blocage_ip_minutes').' minutes, noté au journal'],
+            ['Refus en série', config('assistants.refus_max').' refus en '.config('assistants.refus_fenetre_minutes').' minutes', 'Actions du membre en pause '.config('assistants.pause_minutes').' minutes, noté au journal'],
+            ['Demande trop longue', config('assistants.duree_max_secondes').' secondes', 'Arrêtée, rien n\'est enregistré'],
+            ['Mémoire des réponses', 'lectures '.intdiv((int) config('assistants.cache_lectures_secondes'), 60).' minutes ; statistiques jusqu\'au prochain changement', 'La même question ne recalcule rien'],
+        ] as [$protection, $limite, $effet])
+            <tr class="border-t border-bord-doux"><td class="py-2 font-semibold">{{ $protection }}</td><td>{{ $limite }}</td><td>{{ $effet }}</td></tr>
+        @endforeach
+        </tbody>
+    </table></div>
+</section>
+
+@php($s = $statsIa)
+<section class="flex flex-col gap-4 rounded-2xl border border-bord bg-white p-5" aria-labelledby="assistants-stats" data-assistants-stats>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="assistants-stats" class="text-lg font-extrabold">Statistiques des assistants</h2>
+        <nav class="flex flex-wrap gap-1 text-sm" aria-label="Période">
+            @foreach (['14j' => '14 jours', '30j' => '30 jours', '4m' => '4 mois', '2a' => '2 ans'] as $cle => $libelle)
+                <a href="{{ route('admin.parametres', ['periode_ia' => $cle]) }}#assistants-stats" @class(['flex min-h-11 items-center rounded-full px-4', 'bg-sapin-clair font-bold text-sapin' => $periodeIa === $cle, 'font-semibold text-texte-2' => $periodeIa !== $cle]) @if ($periodeIa === $cle) aria-current="page" @endif>{{ $libelle }}</a>
+            @endforeach
+        </nav>
+    </div>
+    <div class="grid gap-3 text-sm" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+        @foreach ([[$s['totaux']['demandes'], 'demandes'], [$s['totaux']['actions'], 'actions acceptées'], [$s['totaux']['refus'], 'refus'], [$s['totaux']['blocages'], 'blocages'], [$s['membres_actifs'], 'membres actifs'], [number_format($s['duree_moyenne_ms'] / 1000, 2, ',', ' ').' s', 'durée moyenne']] as [$nombre, $libelle])
+            <div class="flex flex-col rounded-lg bg-fond p-3"><span class="text-2xl font-extrabold tabular-nums">{{ $nombre }}</span><span class="text-gris">{{ $libelle }}</span></div>
+        @endforeach
+    </div>
+    @php($pic = max(1, ...array_column($s['par_tranche'], 'demandes')))
+    <div class="flex flex-col gap-1 text-sm">
+        <strong>Demandes par {{ $s['mensuel'] ? 'mois' : 'jour' }}</strong>
+        <div class="flex items-end gap-1 border-b border-bord" style="height:72px" role="img" aria-label="Demandes par {{ $s['mensuel'] ? 'mois' : 'jour' }}">
+            @foreach ($s['par_tranche'] as $t)
+                <div title="{{ $t['tranche'] }} : {{ $t['demandes'] }}" class="flex-1 rounded-t bg-sapin" style="height:{{ $t['demandes'] > 0 ? max(2, (int) round(70 * $t['demandes'] / $pic)) : 0 }}px"></div>
+            @endforeach
+        </div>
+    </div>
+    @if ($s['par_outil'] === [])
+        <p class="text-sm text-gris">Aucune demande d'assistant sur cette période.</p>
+    @else
+        <div class="overflow-x-auto"><table class="w-full text-left text-sm" style="min-width:520px">
+            <thead class="text-gris"><tr><th class="py-2">Outil</th><th>Demandes</th><th>Refus</th><th>Blocages</th><th>Durée moyenne</th></tr></thead>
+            <tbody>
+            @foreach ($s['par_outil'] as $o)
+                <tr class="border-t border-bord-doux"><td class="py-2 font-semibold">{{ $o['outil'] }}</td><td class="tabular-nums">{{ $o['demandes'] }}</td><td class="tabular-nums">{{ $o['refus'] }}</td><td class="tabular-nums">{{ $o['blocages'] }}</td><td class="tabular-nums">{{ number_format($o['duree_moyenne_ms'] / 1000, 2, ',', ' ') }} s</td></tr>
+            @endforeach
+            </tbody>
+        </table></div>
+        <div class="overflow-x-auto"><table class="w-full text-left text-sm" style="min-width:520px">
+            <thead class="text-gris"><tr><th class="py-2">Membre</th><th>Demandes</th><th>Actions</th><th>Refus</th><th>Blocages</th></tr></thead>
+            <tbody>
+            @foreach ($s['par_membre'] as $m)
+                <tr class="border-t border-bord-doux"><td class="py-2 font-semibold">{{ $m['membre'] }}</td><td class="tabular-nums">{{ $m['demandes'] }}</td><td class="tabular-nums">{{ $m['actions'] }}</td><td class="tabular-nums">{{ $m['refus'] }}</td><td class="tabular-nums">{{ $m['blocages'] }}</td></tr>
+            @endforeach
+            </tbody>
+        </table></div>
+    @endif
+    <p class="text-sm text-gris">Résumé par jour gardé 2 ans ; le détail de chaque demande est dans le journal, qui garde 4 mois.</p>
+</section>
+
+<section class="flex flex-col gap-3 rounded-2xl border border-bord bg-white p-5" aria-labelledby="assistants-acces" data-assistants-acces>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="assistants-acces" class="text-lg font-extrabold">Accès autorisés</h2>
+        @if ($accesIa->isNotEmpty())
+            <form method="POST" action="{{ route('admin.assistants.retirer-tout') }}">
+                @csrf
+                @method('DELETE')
+                <button class="min-h-11 rounded-full border border-bord-fort px-4 text-sm font-bold text-texte-2">Retirer tous les accès</button>
+            </form>
+        @endif
+    </div>
+    @if ($accesIa->isEmpty())
+        <p class="text-sm text-gris">Aucun assistant autorisé pour le moment.</p>
+    @else
+        <div class="overflow-x-auto"><table class="w-full text-left text-sm" style="min-width:640px">
+            <thead class="text-gris"><tr><th class="py-2">Membre</th><th>Assistant</th><th>Droits</th><th>Dernier usage</th><th>Actions aujourd'hui</th><th><span class="sr-only">Retirer</span></th></tr></thead>
+            <tbody>
+            @foreach ($accesIa as $a)
+                <tr class="border-t border-bord-doux">
+                    <td class="py-2 font-semibold">{{ trim(($a->user->prenom ?? '').' '.($a->user->nom ?? '')) }}</td>
+                    <td>{{ $a->client?->nom }} · {{ $a->client?->domaine }}</td>
+                    <td>{{ $a->peut(\App\Models\AccesAssistant::RESERVATION) ? 'Lire et réserver' : 'Lecture seule' }}</td>
+                    <td>{{ $a->utilise_le?->locale('fr')->timezone('Europe/Paris')->translatedFormat('j M, H\hi') ?? 'jamais' }}</td>
+                    <td class="tabular-nums">{{ $actionsIaDuJour[$a->user_id] ?? 0 }}@if ($ia->actionsParJour > 0) / {{ $ia->actionsParJour }}@endif</td>
+                    <td class="text-right">
+                        <form method="POST" action="{{ route('admin.assistants.retirer', $a) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button class="min-h-11 font-bold text-sapin underline">Retirer</button>
+                        </form>
+                    </td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table></div>
+    @endif
+    <p class="text-sm text-gris">Chaque demande d'un assistant est notée dans le journal (« via assistant IA »), avec les refus et les limites atteintes.</p>
+</section>
 @endsection

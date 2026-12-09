@@ -37,6 +37,7 @@ final class OutilsAssistant
         private readonly OccupationParLignee $parLignee,
         private readonly ServiceReservation $reservations,
         private readonly AvisReservation $avis,
+        private readonly GardeAssistants $garde,
     ) {}
 
     /**
@@ -110,7 +111,8 @@ final class OutilsAssistant
                 ], 'required' => ['reservation_id'], 'additionalProperties' => false],
                 'annotations' => $ecriture + ['destructiveHint' => true]];
             $outils[] = ['name' => 'annuler', 'title' => 'Annuler ma réservation',
-                'description' => 'Annule une réservation à venir du membre. Demandez confirmation au membre avant.',
+                'description' => 'Demande l\'annulation d\'une réservation à venir du membre. Par sécurité, l\'annulation n\'est faite '
+                    .'qu\'après un clic du membre dans l\'e-mail qu\'il reçoit (ou sur le site). Demandez confirmation au membre avant.',
                 'inputSchema' => ['type' => 'object', 'properties' => ['reservation_id' => ['type' => 'integer']],
                     'required' => ['reservation_id'], 'additionalProperties' => false],
                 'annotations' => $ecriture + ['destructiveHint' => true]];
@@ -317,6 +319,7 @@ final class OutilsAssistant
         $personnes = $this->personnes($arguments['nombre_personnes'] ?? null);
         $commentaire = $this->commentaire($arguments['commentaire'] ?? null);
 
+        $this->garde->verifierReservation($demandes, $mode, CalendrierController::aujourdhui());
         $reservation = $this->reservations->reserver($membre, $demandes, $mode, $commentaire, self::maintenant(), $personnes);
         $this->avis->apresCreation($reservation);
 
@@ -342,6 +345,13 @@ final class OutilsAssistant
         $personnes = array_key_exists('nombre_personnes', $arguments) ? $this->personnes($arguments['nombre_personnes']) : (int) $reservation->nombre_personnes;
         $commentaire = array_key_exists('commentaire', $arguments) ? $this->commentaire($arguments['commentaire']) : $reservation->commentaire;
 
+        // Les limites des assistants ne visent que ce qui change : une réservation plus longue faite sur le site
+        // reste modifiable (nombre de personnes, commentaire) par l'assistant.
+        $this->garde->verifierReservation(
+            array_key_exists('creneaux', $arguments) ? $demandes : [],
+            array_key_exists('mode', $arguments) ? $mode : null,
+            CalendrierController::aujourdhui(),
+        );
         $modifiee = $this->reservations->modifier($reservation, $demandes, $mode, $commentaire, self::maintenant(), $personnes, $reservation->invites);
         $this->avis->apresModification($modifiee, $avant);
 
@@ -356,10 +366,20 @@ final class OutilsAssistant
     private function annuler(array $arguments, User $membre): array
     {
         $reservation = $this->sienne($arguments, $membre);
-        $this->reservations->annuler($reservation, self::maintenant());
-        $this->avis->apresAnnulation($reservation);
+        if ($this->reservations->estPassee($reservation, self::maintenant())) {
+            throw new ErreurOutil('Cette réservation est passée : elle ne peut plus être annulée.');
+        }
+        // Décision de Pascal du 9 déc. 2026 : une annulation libère le créneau pour les autres, elle n'est faite
+        // qu'après un clic du membre (connecté) sur la page de la réservation, dont le lien lui est envoyé.
+        $this->avis->annulationDemandee($reservation);
+        \App\Models\Journal::ecrire('assistant.annulation_demandee', $reservation);
 
-        return ['message' => 'Réservation annulée. Le membre reçoit l\'e-mail habituel.', 'reservation_id' => $reservation->id];
+        return [
+            'message' => 'Annulation pas encore faite : pour la confirmer, le membre clique sur « Annuler » dans l\'e-mail '
+                .'qu\'il vient de recevoir, ou dans « Mes réservations » sur le site. La réservation reste en place d\'ici là.',
+            'reservation_id' => $reservation->id,
+            'annulee' => false,
+        ];
     }
 
     /**

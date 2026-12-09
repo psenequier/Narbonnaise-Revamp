@@ -76,6 +76,17 @@ final class AvisReservation
     }
 
     /**
+     * Annulation demandée par un assistant IA (décision de Pascal du 9 déc. 2026) : rien n'est annulé
+     * tant que le membre, connecté, n'a pas cliqué « Annuler » sur la page de sa réservation.
+     */
+    public function annulationDemandee(Reservation $r): void
+    {
+        $r->load('creneaux', 'user');
+        $this->boite->deposer('reservation.annulation_demandee', [$this->adresse($r)], [], $this->donnees($r));
+        $this->boite->envoyer();
+    }
+
+    /**
      * US-502 : un message individuel par membre inscrit sur ces créneaux, sauf l'auteur.
      * Aucune préférence ne le désactive (US-502-N2).
      *
@@ -134,6 +145,9 @@ final class AvisReservation
             'creneaux' => $r->creneaux->map(fn (Creneau $c) => self::libelle($c))->all(),
             'periode' => self::periode($r),
             'lien' => $premier ? route('jour', $premier->date->format('Y-m-d')) : route('calendrier'),
+            // Action faite par un assistant IA : l'e-mail le dit et donne le lien pour annuler (connexion requise).
+            'assistant' => \Illuminate\Support\Facades\Context::has('journal_via'),
+            'lien_reservation' => route('reservations.modifier', $r),
         ];
     }
 

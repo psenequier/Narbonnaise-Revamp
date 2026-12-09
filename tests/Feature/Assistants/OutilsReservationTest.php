@@ -37,8 +37,13 @@ it('US-1004-P2 modifie et annule seulement les réservations à venir du membre'
     $r->refresh()->load('creneaux');
     expect($r->nombre_personnes)->toBe(5)->and($r->commentaire)->toBe('Garder')->and($r->creneaux)->toHaveCount(2);
 
-    expect(outilMcp($this->jeton, 'annuler', ['reservation_id' => $r->id])['isError'])->toBeFalse()
-        ->and($r->fresh()?->annulee_le)->not->toBeNull()
+    // Décision de Pascal du 9 déc. 2026 : l'annulation n'est faite qu'après un clic du membre, connecté.
+    $annulation = outilMcp($this->jeton, 'annuler', ['reservation_id' => $r->id]);
+    expect($annulation['isError'])->toBeFalse()->and($annulation['structuredContent']['annulee'])->toBeFalse()
+        ->and($r->fresh()?->annulee_le)->toBeNull()
+        ->and(DB::table('emails_sortants')->where('gabarit', 'reservation.annulation_demandee')->count())->toBe(1);
+    $this->actingAs($this->alice)->delete('/reservations/'.$r->id)->assertSessionHasNoErrors();
+    expect($r->fresh()?->annulee_le)->not->toBeNull()
         ->and(DB::table('emails_sortants')->where('gabarit', 'reservation.annulee')->count())->toBe(1);
 
     // Une réservation passée ne se modifie plus (US-305) : même refus que sur le site.
@@ -107,17 +112,17 @@ it('US-1004-N3 n\'agit jamais sur la réservation d\'un autre membre, même pour
     expect($deBruno->fresh()?->annulee_le)->toBeNull()->and($deBruno->fresh()?->nombre_personnes)->toBe(2);
 });
 
-it('US-1004-N4 refuse au-delà de 30 actions par minute, sans rien enregistrer', function () {
+it('US-1004-N4 refuse au-delà de 5 actions par minute, sans rien enregistrer', function () {
     config(['assistants.actions_par_minute' => 2]);
-    $reserver = fn (string $cle) => appelMcp($this->jeton, 'tools/call', ['name' => 'reserver', 'arguments' => [
-        'creneaux' => [$cle], 'mode' => 'ouverte', 'nombre_personnes' => 1,
-    ]]);
+    $reserver = fn (string $cle) => outilMcp($this->jeton, 'reserver', ['creneaux' => [$cle], 'mode' => 'ouverte', 'nombre_personnes' => 1]);
 
-    $reserver('2026-11-14-N')->assertOk();
-    $reserver('2026-11-15-N')->assertOk();
-    $reserver('2026-11-16-N')->assertStatus(429)->assertHeader('Retry-After');
+    expect($reserver('2026-11-14-N')['isError'])->toBeFalse()
+        ->and($reserver('2026-11-15-N')['isError'])->toBeFalse();
+    $refus = $reserver('2026-11-16-N');
+    expect($refus['isError'])->toBeTrue()
+        ->and($refus['content'][0]['text'])->toStartWith('Trop d\'actions en peu de temps (2 par minute au plus). Réessayez dans ');
 
-    expect(Reservation::count())->toBe(2)->and(config('assistants.actions_par_minute'))->toBe(2);
-    // Valeur par défaut : 30, comme les formulaires du site (throttle:30,1).
-    expect(require base_path('config/assistants.php'))->toMatchArray(['actions_par_minute' => 30]);
+    expect(Reservation::count())->toBe(2);
+    // Valeur par défaut : 5 (décision de Pascal du 9 déc. 2026, au lieu de 30 comme les formulaires du site).
+    expect(require base_path('config/assistants.php'))->toMatchArray(['actions_par_minute' => 5, 'appels_par_minute' => 30]);
 });

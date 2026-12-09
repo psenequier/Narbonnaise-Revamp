@@ -125,13 +125,18 @@ it('US-1003-N2 refuse une période invalide ou de plus de 400 jours avec un mess
         ->and($envers['isError'])->toBeTrue();
 });
 
-it('US-1003-N3 refuse au-delà de 60 appels par minute, sans données', function () {
-    for ($i = 0; $i < 60; $i++) {
-        appelMcp($this->jeton, 'ping')->assertOk();
+it('US-1003-N3 refuse au-delà de 30 demandes par minute, sans données, avec un message clair', function () {
+    for ($i = 0; $i < 30; $i++) {
+        appelMcp($this->jeton, 'ping')->assertOk()->assertJsonPath('result', []);
     }
 
-    appelMcp($this->jeton, 'tools/list')->assertStatus(429)->assertHeader('Retry-After')->assertJsonMissingPath('result');
+    // Décision de Pascal du 9 déc. 2026 : un message que l'assistant peut redire, plutôt qu'une erreur HTTP.
+    appelMcp($this->jeton, 'tools/list')->assertOk()->assertJsonMissingPath('result')
+        ->assertJsonPath('error.code', -32000)
+        ->assertJson(fn ($json) => $json->where('error.message', fn ($m) => str_starts_with($m, 'Trop de demandes en peu de temps (30 par minute au plus). Réessayez dans '))->etc());
+    $refus = outilMcp($this->jeton, 'calendrier', ['du' => '2026-11-01', 'au' => '2026-11-02']);
+    expect($refus['isError'])->toBeTrue()->and($refus)->not->toHaveKey('structuredContent');
 
     $this->travel(61)->seconds();
-    appelMcp($this->jeton, 'ping')->assertOk();
+    appelMcp($this->jeton, 'ping')->assertOk()->assertJsonPath('result', []);
 });
